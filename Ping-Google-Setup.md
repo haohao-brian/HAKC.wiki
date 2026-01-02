@@ -1,3 +1,7 @@
+### ssh to linode
+```python
+ssh root@172.235.218.154
+```
 
 ### inside HOST (ex: Linode Server)
 ```python
@@ -14,6 +18,7 @@ ip -6 route get 2400:8905:e001:110::4
 
 ### inside VM (ex: QEMU)
 ```python
+
 insmod ipv6.ko
 ip link set enp0s2 up
 ip -6 addr add 2400:8905:e001:110::4/64 dev enp0s2
