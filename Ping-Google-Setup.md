@@ -1,3 +1,5 @@
+## Following below steps should just be fine to ping google
+
 ### ssh to linode
 ```python
 ssh root@172.235.218.154
@@ -6,7 +8,7 @@ ssh root@172.235.218.154
 ### inside HOST (ex: Linode Server)
 ```python
 ip link set tap0 down
-ip link set tap0 address 3e:90:90:64:70:40
+ip link set tap0 address 3e:90:90:64:70:40   # This is very important. The MAC address must be this one; I defined it in ndisc_error_report()
 ip link set tap0 up
 ip link show tap0
 ip -6 addr add 2400:8905:e001:110::3/64 dev tap0
@@ -23,4 +25,7 @@ insmod ipv6.ko
 ip link set enp0s2 up
 ip -6 addr add 2400:8905:e001:110::4/64 dev enp0s2
 ip -6 route add default via 2400:8905:e001:110::3 dev enp0s2
+
+# After all you should now be able to ping google.
+ping -6 2001:4860:4860::8888 -c 1
 ```
