@@ -2,12 +2,12 @@
 
 I strongly recommended you to use tmux to gain seperate terminals, one for HOST, another for QEMU. It would make things easier.
 
-### ssh to linode
+### step 1: ssh to linode
 ```python
 ssh root@172.235.218.154
 ```
 
-### inside HOST (ex: Linode Server)
+### step 2: inside HOST (ex: Linode Server)
 ```python
 ip link set tap0 down
 ip link set tap0 address 3e:90:90:64:70:40  
@@ -20,12 +20,12 @@ ip -6 addr show dev tap0
 ip -6 route add 2400:8905:e001:110::/64 dev tap0
 ip -6 route get 2400:8905:e001:110::4
 ```
-### Start the qemu machine
+### step 3: Start the qemu machine
 ```python
 cd test/linux-compartment-hakc/MTE-kernel
 ./run-kvm.sh
 ```
-### inside VM (ex: QEMU)
+### step 4: inside VM (ex: QEMU)
 ```python
 echo 2 > /proc/sys/kernel/printk
 mount -t 9p -o trans=virtio shared /mnt/shared
