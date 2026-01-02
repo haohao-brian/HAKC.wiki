@@ -1,5 +1,7 @@
 ## Following below steps should just be fine to ping google
 
+I strongly recommended you to use tmux to gain seperate terminals, one for HOST, another for QEMU. It would make things easier.
+
 ### ssh to linode
 ```python
 ssh root@172.235.218.154
