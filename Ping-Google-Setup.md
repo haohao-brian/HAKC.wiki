@@ -18,10 +18,16 @@ ip -6 addr show dev tap0
 ip -6 route add 2400:8905:e001:110::/64 dev tap0
 ip -6 route get 2400:8905:e001:110::4
 ```
-
-
+### Start the qemu machine
+```python
+cd test/linux-compartment-hakc/MTE-kernel
+./run-kvm.sh
+```
 ### inside VM (ex: QEMU)
 ```python
+echo 2 > /proc/sys/kernel/printk
+mount -t 9p -o trans=virtio shared /mnt/shared
+cd /mnt/shared
 
 insmod ipv6.ko
 ip link set enp0s2 up
