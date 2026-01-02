@@ -35,6 +35,7 @@ insmod ipv6.ko
 ip link set enp0s2 up
 ip -6 addr add 2400:8905:e001:110::4/64 dev enp0s2
 ip -6 route add default via 2400:8905:e001:110::3 dev enp0s2
+# You should only stick to enp0s2, I also defined them on linux kernel.
 
 # After all you should now be able to ping google.
 ping -6 2001:4860:4860::8888 -c 1
