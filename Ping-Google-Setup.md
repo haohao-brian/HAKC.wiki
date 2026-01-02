@@ -8,7 +8,9 @@ ssh root@172.235.218.154
 ### inside HOST (ex: Linode Server)
 ```python
 ip link set tap0 down
-ip link set tap0 address 3e:90:90:64:70:40   # This is very important. The MAC address must be this one; I defined it in ndisc_error_report()
+ip link set tap0 address 3e:90:90:64:70:40  
+# Setting address is very important. The MAC address must be this one; I defined it in ndisc_error_report().
+
 ip link set tap0 up
 ip link show tap0
 ip -6 addr add 2400:8905:e001:110::3/64 dev tap0
