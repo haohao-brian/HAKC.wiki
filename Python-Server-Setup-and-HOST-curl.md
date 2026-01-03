@@ -1,0 +1,12 @@
+```python
+cd /var/www/bench
+python3 -m http.server 8080 --bind ::
+```
+
+```python
+GUEST=2400:8905:e001:110::2
+PORT=8080
+
+nc -6 -vz $GUEST $PORT
+curl -g -6 -v -I "http://[$GUEST]:$PORT/"
+```
