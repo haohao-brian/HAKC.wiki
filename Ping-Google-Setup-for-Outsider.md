@@ -4,7 +4,7 @@ I strongly recommended you to use tmux to gain seperate terminals, one for HOST,
 
 ### step 1: ssh to linode
 ```python
-ssh root@172.235.218.154
+ssh root@172.235.204.197
 ```
 
 ### step 2: inside HOST (ex: Linode Server)
