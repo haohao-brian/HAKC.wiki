@@ -40,3 +40,15 @@ ip -6 route add default via 2400:8905:e001:110::3 dev enp0s2
 # After all you should now be able to ping google.
 ping -6 2001:4860:4860::8888 -c 1
 ```
+
+If you still cannot ping google, here are some possible reason, you may set them right and fix it.
+
+### (Optional)
+```python
+root@localhost:~/test/linux-compartment-hakc/MTE-kernel# sysctl -w net.ipv6.conf.all.forwarding=1
+net.ipv6.conf.all.forwarding = 1
+root@localhost:~/test/linux-compartment-hakc/MTE-kernel# sysctl -w net.ipv6.conf.tap0.forwarding=1
+net.ipv6.conf.tap0.forwarding = 1
+root@localhost:~/test/linux-compartment-hakc/MTE-kernel# sysctl net.ipv6.conf.eth0.forwarding
+net.ipv6.conf.eth0.forwarding = 1
+```
