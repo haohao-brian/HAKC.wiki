@@ -9,6 +9,6 @@ ss -lntp | grep ':8080'
 GUEST=2400:8905:e001:110::2
 PORT=8080
 
-nc -6 -vz $GUEST $PORT
+nc -6 -vz 2400:8905:e001:110::2 8080
 curl -g -6 -v -I "http://[$GUEST]:$PORT/"
 ```
