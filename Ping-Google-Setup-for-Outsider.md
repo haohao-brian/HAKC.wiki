@@ -39,6 +39,8 @@ ip -6 route add default via 2400:8905:e001:110::3 dev enp0s2
 
 # After all you should now be able to ping google.
 ping -6 2001:4860:4860::8888 -c 1
+
+ping -6 2400:8905:e001:110::3 -c 1
 ```
 
 If you still cannot ping google, here are some possible reason, you may set them right and fix it.
