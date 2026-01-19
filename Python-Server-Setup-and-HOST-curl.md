@@ -1,8 +1,7 @@
 ```python
 cd /var/www/bench
 python3 -m http.server 8080 --bind ::
-python3 -m http.server 8000 --bind ::1
-curl -6 -v http://[::1]:8000/
+curl -6 -v http://[::1]:8080/
 ss -lntp | grep ':8080'
 ```
 
