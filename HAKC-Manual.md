@@ -11,7 +11,9 @@ cell = hakc_sign_pointer_with_color(cell, 2, false);
 ```
 e.g. ipv6_add_dev
 
-### 2. ip6_pkt_drop(struct sk_buff, ...)
+## net/ipv6/route.c
+
+### 1. ip6_pkt_drop(struct sk_buff, ...)
 Remember to add hakc_transfer_to_clique before ip6_pkt_drop.
 ```
 #if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
