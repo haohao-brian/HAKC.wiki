@@ -1,6 +1,6 @@
 ## include/linux/netdevice.h
 
-### 1. dev_hold(struct net_device)
+### dev_hold(struct net_device)
 
 Using following 4 instruction instead of dev_hold.
 ```
@@ -13,7 +13,7 @@ e.g. ipv6_add_dev
 
 ## net/ipv6/route.c
 
-### 1. ip6_pkt_drop(struct sk_buff, ...)
+### ip6_pkt_drop(struct sk_buff, ...)
 Remember to add hakc_transfer_to_clique before ip6_pkt_drop.
 ```
 #if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
