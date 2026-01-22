@@ -1,6 +1,6 @@
 ## include/linux/netdevice.h
 
-### dev_hold(struct net_device)
+### 1. dev_hold(struct net_device)
 Using following 4 instruction instead of dev_hold.
 ```
 	int __percpu *refp = dev->pcpu_refcnt;
@@ -10,7 +10,7 @@ Using following 4 instruction instead of dev_hold.
 ```
 e.g. ipv6_add_dev
 
-### dev_net(struct net_device)
+### 2. dev_net(struct net_device)
 Remember to add transfer right before dev_net.
 ```
 	struct dst_entry *dst = skb_dst(skb);
@@ -22,7 +22,7 @@ Remember to add transfer right before dev_net.
 
 ## net/ipv6/route.c
 
-### ip6_pkt_drop(struct sk_buff, ...)
+### 1. ip6_pkt_drop(struct sk_buff, ...)
 Remember to add hakc_transfer_to_clique before ip6_pkt_drop.
 ```
 #if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
