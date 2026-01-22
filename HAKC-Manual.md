@@ -3,10 +3,10 @@
 ### dev_hold(struct net_device)
 Using following 4 instruction instead of dev_hold.
 ```
-int __percpu *refp = dev->pcpu_refcnt;
-int *cell = this_cpu_ptr(refp);
-cell = hakc_sign_pointer_with_color(cell, 2, false);
-(*cell)++;  
+	int __percpu *refp = dev->pcpu_refcnt;
+	int *cell = this_cpu_ptr(refp);
+	cell = hakc_sign_pointer_with_color(cell, 2, false);
+	(*cell)++;  
 ```
 e.g. ipv6_add_dev
 
