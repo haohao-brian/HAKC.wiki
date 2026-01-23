@@ -8,6 +8,7 @@ Using following 4 instruction instead of dev_hold.
 	cell = hakc_sign_pointer_with_color(cell, 2, false);
 	(*cell)++;  
 ```
+Example Scenerio:
 e.g. ipv6_add_dev
 
 ### 2. dev_net(struct net_device)
@@ -15,7 +16,7 @@ Remember to add transfer right before dev_net.
 ```
 	struct dst_entry *dst = skb_dst(skb);
 #if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
-	dst->dev = hakc_transfer_to_clique(dst->dev,sizeof(dst->dev),__claque_id,__color,false);
+	dst->dev = hakc_transfer_to_clique(dst->dev,sizeof(struct net_device),__claque_id,__color,false);
 #endif
 	struct net *net = dev_net(dst->dev);
 ```
