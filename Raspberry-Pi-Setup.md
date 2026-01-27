@@ -1,6 +1,6 @@
 ## Port MTE-kernel into SD card
 
-### step 1: go to MTE-kernel
+### step 1: cd MTE-kernel
 ```python
 cd ~/HAKC/MTE-kernel
 
