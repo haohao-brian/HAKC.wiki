@@ -33,14 +33,6 @@ static bool reqsk_queue_unlink(struct request_sock *req)
 	                2, false);	
 #endif
 	struct inet_hashinfo *hashinfo = req_to_sk(req)->sk_prot->h.hashinfo;
-#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
-	hashinfo = (struct inet_hashinfo *)hakc_sign_pointer_with_color(
-	            hakc_safe_ptr(hashinfo), 2, false);
-#endif
-	if (sk_hashed(req_to_sk(req))) {
-		spinlock_t *lock = inet_ehash_lockp(hashinfo, req->rsk_hash);
-		...
-	}
 	...
 }
 ```
