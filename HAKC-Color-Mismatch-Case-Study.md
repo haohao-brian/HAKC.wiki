@@ -36,7 +36,7 @@ static bool reqsk_queue_unlink(struct request_sock *req)
 }
 ```
 
-### case 3: inline function - percpu
+### case 3-1: inline function - percpu
 bad example:
 ```python
 struct net_device *dev;
@@ -52,3 +52,46 @@ cell = hakc_sign_pointer_with_color(cell, 2, false);
 (*cell)++;  
 ```
 
+### case 3-2: inline function - sk_nulls_for_each_rcu
+```python
+hn_raw = rcu_dereference_raw(hlist_nulls_first_rcu(&head->chain));
+
+    for (; !is_a_nulls(hn_raw); ) {
+
+        /* 用 raw 判斷完非 nulls 後，再做 localize 來 deref */
+        hn = hn_raw;
+#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
+        hn = (struct hlist_nulls_node *)
+                hakc_sign_pointer_with_color(hakc_safe_ptr(hn_raw),
+                                            __claque_id, false);
+#endif
+
+        sk_raw = hlist_nulls_entry(hn, struct sock, sk_nulls_node);
+
+#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
+        sk_local = (struct sock *)hakc_sign_pointer_with_color(
+                        hakc_safe_ptr(sk_raw), __claque_id, __color);
+#else
+        sk_local = sk_raw;
+#endif
+
+        if (sk_local->sk_hash != hash)
+            goto next;
+        if (!INET6_MATCH(sk_local, net, saddr, daddr, ports, dif, sdif))
+            goto next;
+
+        if (unlikely(!refcount_inc_not_zero(&sk_raw->sk_refcnt)))
+            goto out;
+
+        if (unlikely(!INET6_MATCH(sk_local, net, saddr, daddr, ports, dif, sdif))) {
+            sock_gen_put(sk_raw);
+            goto begin;
+        }
+
+        sk = sk_raw;          /* 回傳 raw */
+        goto found;
+
+next:
+        hn_raw = rcu_dereference_raw(hlist_nulls_next_rcu(hn));
+    }
+```
