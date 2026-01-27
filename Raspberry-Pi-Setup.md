@@ -28,7 +28,7 @@ sudo cp ./Image.gz /media/parallels/RASPIFIRM/exp-build.img
 ```
 
 ## Port ipv6.ko driver into SD card
-you don't need to follow these steps, ipv6.ko could be any where inside sd card as long as it could be found and insmod.
+NOTE: You don't need to follow these steps, ipv6.ko could be any where inside sd card as long as it could be found and insmod.
 ```python
 cd ~/HAKC/MTE-kernel
 ls -lh "$O/net/ipv6/ipv6.ko"
