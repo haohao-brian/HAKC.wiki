@@ -22,7 +22,6 @@ EXPORT_SYMBOL(inet_csk_accept);
 static bool reqsk_queue_unlink(struct request_sock *req)
 {
 #if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
-
 	req = (struct request_sock *)hakc_transfer_to_clique(hakc_safe_ptr(req),
 			sizeof(struct request_sock), 2, 0xf2, false);
 	req_to_sk(req)->sk_prot = hakc_sign_pointer_with_color(\
