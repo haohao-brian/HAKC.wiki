@@ -55,10 +55,12 @@ cell = hakc_sign_pointer_with_color(cell, 2, false);
 ```
 
 ### case 3-2: inline function - sk_nulls_for_each_rcu
+bad example:
 ```python
 sk_nulls_for_each_rcu(sk, node, &head->chain) {
 }
 ```
+good example:
 ```python
 hn_raw = rcu_dereference_raw(hlist_nulls_first_rcu(&head->chain));
     for (; !is_a_nulls(hn_raw); ) {
