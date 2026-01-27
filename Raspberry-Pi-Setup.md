@@ -28,11 +28,12 @@ sudo cp ./Image.gz /media/parallels/RASPIFIRM/exp-build.img
 ```
 
 ## Port ipv6.ko driver into SD card
+you don't need to follow these steps, ipv6.ko could be any where inside sd card as long as it could be found and insmod.
 ```python
 cd ~/HAKC/MTE-kernel
 ls -lh "$O/net/ipv6/ipv6.ko"
 
-KVER="5.10.24-exp-build"   # 換成你 Pi 上 uname -r 的輸出
+KVER="5.10.0-20-arm64"   # 換成你 Pi 上 uname -r 的輸出
 
 # copy ipv6.ko into SD card
 sudo cp ./ipv6.ko /media/parallels/RASPIROOT/lib/modules/$KVER/kernel/net/ipv6/ipv6.ko
