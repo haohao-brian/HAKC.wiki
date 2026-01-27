@@ -95,3 +95,15 @@ next:
         hn_raw = rcu_dereference_raw(hlist_nulls_next_rcu(hn));
     }
 ```
+
+### Case 4: Clique Entry
+```python
+const struct proto_ops inet6_stream_ops = {
+	...
+#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
+	.release	   = HAKC_OUTSIDE_TRANSFER_FUNC(inet6_release),
+#else
+	.release	   = inet6_release,
+#endif
+	...
+```
