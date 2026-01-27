@@ -17,7 +17,7 @@ struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
 EXPORT_SYMBOL(inet_csk_accept);
 ```
 
-### Case 2: All indirect pointer must be transfer to current clique
+### Case 2: Indirect Pointer Transfer
 ```python
 static bool reqsk_queue_unlink(struct request_sock *req)
 {
