@@ -1,4 +1,4 @@
-### Case 1: Dequeue Ownership Transfer
+### Case 1: Struct Transfer
 ```python
 struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
 {
@@ -36,7 +36,7 @@ static bool reqsk_queue_unlink(struct request_sock *req)
 }
 ```
 
-### case 3: inline function
+### case 3: inline function - percpu
 bad example:
 ```python
 struct net_device *dev;
