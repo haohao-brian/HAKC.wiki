@@ -64,7 +64,7 @@ struct net_device *dev;
 int __percpu *refp = dev->pcpu_refcnt;
 int *cell = this_cpu_ptr(refp);
 cell = hakc_sign_pointer_with_color(cell, 2, false);
-				# auth
+				# auth added by llvm pass, PMCPass.so
 (*cell)++;  
 ```
 
