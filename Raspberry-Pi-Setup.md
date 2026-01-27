@@ -24,7 +24,7 @@ make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
 ls -lh "$O/arch/arm64/boot/c"
 
 # copy Image.gz into SD card and name it exp-build.img
-sudo cp -v ./Image.gz /media/parallels/RASPIFIRM/exp-build.img
+sudo cp ./Image.gz /media/parallels/RASPIFIRM/exp-build.img
 ```
 
 ## Port ipv6.ko driver into SD card
@@ -33,7 +33,7 @@ cd ~/HAKC/MTE-kernel
 ls -lh "$O/net/ipv6/ipv6.ko"
 
 # copy ipv6.ko into SD card
-sudo cp -v ./ipv6.ko /media/parallels/RASPIFIRM/ipv6.ko
+sudo cp ./ipv6.ko /media/parallels/RASPIROOT/lib/modules/$KVER/kernel/net/ipv6/ipv6.ko
 
 # insmod ipv6.ko inside raspberry pi
 ```
