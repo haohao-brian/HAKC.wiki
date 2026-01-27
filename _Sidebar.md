@@ -1,4 +1,5 @@
 I, HAKC Manual
+* [HAKC Transfer Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual)
 * [HAKC hakc_safe_ptr Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-hakc_safe_ptr-Manual)
 * [HAKC Transfer Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual)
 
