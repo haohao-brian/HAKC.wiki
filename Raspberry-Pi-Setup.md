@@ -28,7 +28,7 @@ sudo cp ./Image.gz /media/parallels/RASPIFIRM/exp-build.img
 ```
 
 ## Port ipv6.ko driver into SD card
-```
+```python
 cd ~/HAKC/MTE-kernel
 ls -lh "$O/net/ipv6/ipv6.ko"
 
