@@ -1,12 +1,13 @@
 ## Port MTE-kernel into SD card
 
+### step 1: go to MTE-kernel
 ```python
 cd ~/HAKC/MTE-kernel
 
 export BUILD_TYPE=-exp-build
 export O=../out-rpi
 ```
-### clean and remake .config
+### step 2: clean and remake .config
 ```
 make ARCH=arm64 mrproper
 
@@ -18,7 +19,7 @@ make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
   CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
   LOCALVERSION="$BUILD_TYPE" bcm2711_defconfig
 ```
-### .config abjust
+### step3: .config abjust
 ```
 CONFIG_PAC_MTE_COMPART=y
 CONFIG_PAC_MTE_COMPART_ALLOW_FAILED=n
@@ -30,7 +31,7 @@ CONFIG_IPV6=m
 CONFIG_DEBUG_INFO_SPLIT=y
 ```
 
-### build, compile and make Image.gz
+### step4: build, compile and make Image.gz
 ```python
 make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \                                                                                       
   CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
