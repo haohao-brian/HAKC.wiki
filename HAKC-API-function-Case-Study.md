@@ -3,20 +3,13 @@
 struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
 {
 	...
-	struct request_sock *req;
-	...
 	req = reqsk_queue_remove(queue, sk);
 #if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
-
 	req = (struct request_sock *)hakc_transfer_to_clique(hakc_safe_ptr(req),
 		sizeof(struct request_sock), 2, 0xf2, false);
 #endif
-	newsk = req->sk;
 	...
-	if (req)
-		reqsk_put(req);
-	return newsk;
-out_err:
+	reqsk_put(req);
 	...
 	req = NULL;
 	...
