@@ -32,6 +32,8 @@ sudo cp ./Image.gz /media/parallels/RASPIFIRM/exp-build.img
 cd ~/HAKC/MTE-kernel
 ls -lh "$O/net/ipv6/ipv6.ko"
 
+KVER="5.10.24-exp-build"   # 換成你 Pi 上 uname -r 的輸出
+
 # copy ipv6.ko into SD card
 sudo cp ./ipv6.ko /media/parallels/RASPIROOT/lib/modules/$KVER/kernel/net/ipv6/ipv6.ko
 
