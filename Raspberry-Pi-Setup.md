@@ -33,7 +33,7 @@ cd ~/HAKC/MTE-kernel
 ls -lh "$O/net/ipv6/ipv6.ko"
 
 # copy ipv6.ko into SD card
-sudo cp -v /tmp/Image.gz /media/parallels/RASPIFIRM/exp-build.img
+sudo cp -v ./ipv6.ko /media/parallels/RASPIFIRM/ipv6.ko
 
 # insmod ipv6.ko inside raspberry pi
 ```
