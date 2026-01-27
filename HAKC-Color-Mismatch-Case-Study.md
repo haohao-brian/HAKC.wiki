@@ -1,4 +1,5 @@
 ### Case 1: Struct Transfer
+When do a function call, we have to color the whole input struct data.
 ```python
 struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
 {
@@ -18,6 +19,7 @@ EXPORT_SYMBOL(inet_csk_accept);
 ```
 
 ### Case 2: Indirect Pointer Transfer
+When do a function call, coloring the whole input struct data is not enough, we will have to do more, color and resign all the indirect pointer.
 ```python
 static bool reqsk_queue_unlink(struct request_sock *req)
 {
