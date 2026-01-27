@@ -1,4 +1,4 @@
-Case 1: Dequeue Ownership Transfer
+### Case 1: Dequeue Ownership Transfer
 ```python
 struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
 {
@@ -24,7 +24,7 @@ out_err:
 EXPORT_SYMBOL(inet_csk_accept);
 ```
 
-Case 2: All indirect pointer must be transfer to current clique
+### Case 2: All indirect pointer must be transfer to current clique
 ```python
 static bool reqsk_queue_unlink(struct request_sock *req)
 {
@@ -52,7 +52,7 @@ static bool reqsk_queue_unlink(struct request_sock *req)
 }
 ```
 
-case 3: inline function
+### case 3: inline function
 bad example:
 ```python
 struct net_device *dev;
