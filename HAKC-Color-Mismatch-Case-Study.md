@@ -39,6 +39,7 @@ static bool reqsk_queue_unlink(struct request_sock *req)
 ```
 
 ### case 3-1: inline function - percpu
+(vanilla inline into driver)
 bad example:
 ```python
 struct net_device *dev;
@@ -55,6 +56,7 @@ cell = hakc_sign_pointer_with_color(cell, 2, false);
 ```
 
 ### case 3-2: inline function - sk_nulls_for_each_rcu
+(vanilla inline into driver)
 bad example:
 ```python
 sk_nulls_for_each_rcu(sk, node, &head->chain) {
