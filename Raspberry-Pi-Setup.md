@@ -10,6 +10,7 @@ export O=../out-rpi
 ### step 2: clean and remake .config
 ```
 make ARCH=arm64 mrproper
+make O="$O" ARCH=arm64 mrproper
 
 make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
   CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
