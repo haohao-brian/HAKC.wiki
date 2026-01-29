@@ -12,8 +12,8 @@ export O=../out-rpi
 make ARCH=arm64 mrproper
 
 make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
-CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
-LOCALVERSION="$BUILD_TYPE" bcm2711_defconfig
+  CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
+  LOCALVERSION="$BUILD_TYPE" bcm2711_defconfig
 
 ```
 ### step3: .config abjust
@@ -42,8 +42,8 @@ CONFIG_DEBUG_INFO_SPLIT=y
 ### step4: build, compile and make Image.gz
 ```python
 make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- \
-CLANG_TRIPLE=aarch64-linux-gnu- LOCALVERSION="$BUILD_TYPE" \
--j"$(nproc)" Image.gz modules dtbs
+  CLANG_TRIPLE=aarch64-linux-gnu- LOCALVERSION="$BUILD_TYPE" \
+  -j"$(nproc)" Image.gz modules dtbs
 
 # Image.gz is the file raspberry pi 4 needs
 ls -lh "$O/arch/arm64/boot/c"
