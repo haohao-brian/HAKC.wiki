@@ -1,4 +1,4 @@
-## Port MTE-kernel into SD card
+## Port MTE-kernel into raspberry pi 4's SD card
 
 ### step 1: cd MTE-kernel
 ```python
