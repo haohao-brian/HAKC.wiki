@@ -25,6 +25,17 @@ CONFIG_PAC_MTE_EVAL_CODEGEN=y
 CONFIG_IPV6=m
 CONFIG_DEBUG_INFO_SPLIT=y
 ```
+```
+./scripts/config --file "$O/.config" \
+  -e CONFIG_PAC_MTE_COMPART \
+  -d CONFIG_PAC_MTE_COMPART_ALLOW_FAILED \
+  -e CONFIG_PAC_MTE_COMPART_SIGN_PTR \
+  -e CONFIG_PAC_MTE_COMPART_IPV6 \
+  -e CONFIG_PAC_MTE_COMPART_NF_TABLES \
+  -e CONFIG_PAC_MTE_EVAL_CODEGEN \
+  -m CONFIG_IPV6 \
+  -e CONFIG_DEBUG_INFO_SPLIT
+```
 
 ### step4: build, compile and make Image.gz
 ```python
