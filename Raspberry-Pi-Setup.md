@@ -15,9 +15,6 @@ make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
   CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
   LOCALVERSION="$BUILD_TYPE" bcm2711_defconfig
 
-make O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 \                                                                                       
-  CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
-  LOCALVERSION="$BUILD_TYPE" bcm2711_defconfig
 ```
 ### step3: .config abjust
 ```
