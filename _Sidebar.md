@@ -1,4 +1,5 @@
 I, HAKC Manual
+* [How to know if a function is Entry of ]()
 * [Some Special Case](https://github.com/haohao-brian/HAKC/wiki/Some-Special-Case)
 * [HAKC Color Mismatch Case Study](https://github.com/haohao-brian/HAKC/wiki/HAKC-Color-Mismatch-Case-Study)
 * [HAKC hakc_safe_ptr Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-hakc_safe_ptr-Manual)
