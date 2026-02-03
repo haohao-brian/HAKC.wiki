@@ -11,5 +11,8 @@ II, ApacheBench Test
 * [Ping Google Setup for Outsider](https://github.com/haohao-brian/HAKC/wiki/Ping-Google-Setup-for-Outsider)
 * [Python Server Setup and HOST curl](https://github.com/haohao-brian/HAKC/wiki/Python-Server-Setup-and-HOST-curl)
 
-III, Threat Model
+III, HAKC's Threat Model
 * [OOB](https://github.com/haohao-brian/HAKC/wiki/OOB-defended-by-check_hakc_data_access)
+
+IV, Compartmentalization Reference
+* [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
