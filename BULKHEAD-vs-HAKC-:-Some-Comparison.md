@@ -1,2 +1,3 @@
-HAKC uses Pointer Authentication, BULKHEAD uses 
-HAKC：pointer-centric；Bulkhead：memory-region-centric。
+HAKC is pointer-centric.
+
+Bulkhead is memory-region-centric.
