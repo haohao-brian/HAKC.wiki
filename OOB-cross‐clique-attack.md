@@ -10,7 +10,8 @@ Since HAKC using color mismatch to detect memory attack. That said, the more com
 ## Arbitrary syscall
 The HAKC's author said:
 ```
-However, they can take arbitrary actions in attempt to compromise a victim kernel module, 
+In line with other kernel security mechanisms, we assume that an attacker does not have root access, and thus cannot
+modify kernel modules. However, they can take arbitrary actions in attempt to compromise a victim kernel module, 
 including making arbitrary system calls or having peripherals send arbitrary data.
 ```
 
