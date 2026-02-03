@@ -2,6 +2,8 @@
 <img width="513" height="465" alt="image" src="https://github.com/user-attachments/assets/b17d44e6-e9f5-4a6e-9e8c-6c949b633e46" />
 </div>
 
+HAKC's author use struct sock as a demo, how to make this global variables transfer between green clique and red clique, also how it allocated and freed. 
+
 ```python
 HAKC_SYMBOL_CLAQUE(inet6_create, 2, GREEN_CLIQUE,
 		  HAKC_MASK_COLOR(SILVER_CLIQUE) | HAKC_MASK_COLOR(RED_CLIQUE));
