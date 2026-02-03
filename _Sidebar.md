@@ -12,7 +12,7 @@ II, ApacheBench Test
 * [Python Server Setup and HOST curl](https://github.com/haohao-brian/HAKC/wiki/Python-Server-Setup-and-HOST-curl)
 
 III, HAKC's Threat Model
-* [OOB](https://github.com/haohao-brian/HAKC/wiki/OOB-defended-by-check_hakc_data_access)
+* [OOB cross-clique attack](https://github.com/haohao-brian/HAKC/wiki/OOB-cross%E2%80%90clique-attack)
 
 IV, Compartmentalization Reference
 * [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
