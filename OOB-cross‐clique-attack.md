@@ -15,4 +15,4 @@ modify kernel modules. However, they can take arbitrary actions in attempt to co
 including making arbitrary system calls or having peripherals send arbitrary data.
 ```
 
-The input data of any function, no matter static helper, EXPORT_SYMBOL(), inline function and local function are all guarded inside ipv6.ko. However, for those function unconditionally resigning and recoloring input data (e.g. `hakc_transfer_to_clique` and `hakc_sign_pointer_with_color` at the beginning), these function might unconciously dealing with the malicious input data (read/write these data).
+The input data of any function, no matter static helper, EXPORT_SYMBOL(), inline function and local function are all guarded by check_hakc_data_access inside ipv6.ko. However, for those function unconditionally resigning and recoloring the input data (e.g. `hakc_transfer_to_clique` and `hakc_sign_pointer_with_color` at the beginning), these function might unconsciously dealing with the malicious input data (read/write these malicious data).
