@@ -1,4 +1,5 @@
 [Home](https://github.com/haohao-brian/HAKC/wiki)
+
 I, HAKC Manual
 * [How to know if a function is a Entrance](https://github.com/haohao-brian/HAKC/wiki/How-to-know-if-a-function-is-Entry-of-a-clique%3F)
 * [Some Special Case](https://github.com/haohao-brian/HAKC/wiki/Some-Special-Case)
