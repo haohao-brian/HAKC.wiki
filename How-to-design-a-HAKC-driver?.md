@@ -23,10 +23,10 @@ HAKC的世界裡面 每一個function都一定會被分配到一個顏色：red,
 
 **case 2:** 上一個function把mte-color塗成silver，但是目前的func的顏色是color B，所以目前function無法執行。
 
-## 遇到color mismatch的solution，要如何更新設計？
-系統設計和測試過程中，會發現有一些設計缺陷：color mismatch，發現目前callee function裡面有check_hakc_data_access fail時，可以有以下處理方式。
+## 遇到check_hakc_data_access fail的solution，要如何更新設計？
+系統設計和測試過程中，會發現有一些設計缺陷：發現目前callee function裡面有check_hakc_data_access fail時，可以有以下處理方式。
 
-**如果是case 1:** 可以在上一個fucntion的caller site去加入hakc_transfer_to_clique，讓上一個function去交棒給目前function。
+**如果是case 1:** 可以在上一個fucntion的caller site去加入hakc_transfer_to_clique，讓上一個function去把global data transfer(交棒)給目前function。
 
 **如果是case 2:** 由於上一個function把mte-color塗成silver，那就是目前function自己要去silver裡面把data borrow出來。用hakc_transfer_to_clique去把data從silver轉到目前fucntion的color。
 
