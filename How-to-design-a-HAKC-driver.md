@@ -14,7 +14,7 @@ e.g. struct net, struct sock,
 e.g. struct net_device
 
 ## Clique Function
-每一個function都一定會被分配到一個顏色：red,green或各種顏色，但是不可以是silver的，不存在silver的function。每一個function可以存取對應相同顏色的data。限制存取的方法，是在fucntion裡面的load, store前塞check_hakc_data_access，進行mte+pac check。function可以從global variables拿到data，拿到data的mte-color取決於上一個function使用者把它設定成什麼顏色。
+HAKC的世界裡面 每一個function都一定會被分配到一個顏色：red,green或各種顏色，但是不可以是silver的，不存在silver的function。每一個function可以存取對應相同顏色的data。限制存取的方法，是在fucntion裡面的load, store前塞check_hakc_data_access，進行mte+pac check。function可以從global variables拿到data，拿到data的mte-color取決於上一個function使用者把它設定成什麼顏色。
 
 ## 為什麼有些function在使用Global Variables(共享資料)會發生color mismatch 進而 check_hakc_data_access fail？
 執行中，目前function遇到check_hakc_data_access fail可以被分為下列兩種情況：
