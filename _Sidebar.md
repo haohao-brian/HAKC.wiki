@@ -1,6 +1,7 @@
 [Home](https://github.com/haohao-brian/HAKC/wiki)
 
 I, HAKC Manual
+* [How to design a HAKC driver?](https://github.com/haohao-brian/HAKC/wiki/How-to-design-a-HAKC-driver%3F)
 * [How to know if a function is a Entrance](https://github.com/haohao-brian/HAKC/wiki/How-to-know-if-a-function-is-Entry-of-a-clique%3F)
 * [Some Special Case](https://github.com/haohao-brian/HAKC/wiki/Some-Special-Case)
 * [HAKC Color Mismatch Case Study](https://github.com/haohao-brian/HAKC/wiki/HAKC-Color-Mismatch-Case-Study)
