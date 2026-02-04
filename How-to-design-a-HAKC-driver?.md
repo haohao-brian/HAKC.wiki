@@ -1,5 +1,5 @@
 
-<img width="556" height="440" alt="image" src="https://github.com/user-attachments/assets/9302361d-195b-489b-8587-8bfaeb87f363" />
+<img width="567" height="449" alt="image" src="https://github.com/user-attachments/assets/099bebb8-2877-48bf-ab53-97c2bbca2671" />
 
 ## Global Variables(共享資料)
 
