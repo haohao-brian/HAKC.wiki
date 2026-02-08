@@ -1,3 +1,22 @@
+
+```c
+void HAKCFunctionAnalysis::addStackTransfers() {
+        /*
+        for (auto it : stackPtrsPassedToFuncs) {
+            CallInst *call = it.first;
+            for (unsigned i = 0; i < call->getNumArgOperands(); i++) {
+                Value *arg = call->getArgOperand(i);
+                if (it.second.find(arg) != it.second.end()) {
+                    irBuilder.SetInsertPoint(call);
+                    arg = addCliqueTransferCall(arg, currentColor);
+                    call->setArgOperand(i, arg);
+                }
+            }
+        }
+            */
+    }
+```
+
 # bug1: stack data transfer to kernel core
 
 
