@@ -1,6 +1,6 @@
 
 ```c
-void HAKCFunctionAnalysis::addStackTransfers() {
+    void HAKCFunctionAnalysis::addStackTransfers() {
         /*
         for (auto it : stackPtrsPassedToFuncs) {
             CallInst *call = it.first;
