@@ -7,7 +7,7 @@ make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 CC=clang HOSTCC=cl
   LOCALVERSION=-$BUILD_TYPE defconfig
 
 
-sudo make -C . O=out \                                                               
+sudo make -C . O=out \ 
   ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 CC=clang HOSTCC=clang \
   LOCALVERSION=-$BUILD_TYPE \
   INSTALL_MOD_PATH=/media/user/RASPIROOT \
