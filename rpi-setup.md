@@ -1,5 +1,8 @@
 
 ```c
+
+export BUILD_TYPE=-exp-build
+
 make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 CC=clang HOSTCC=clang \ 
   LOCALVERSION=-$BUILD_TYPE defconfig
 
