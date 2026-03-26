@@ -1,8 +1,8 @@
-### step 1) ssh server
+### Step 1) ssh server
 ```c
 ssh alice@194.45.36.141
 ```
-### step 2)
+### Step 2)
 compile kernel and get `arch/arm64/boot/Image`
 ```c
 make -j"$(nproc)" \
@@ -10,7 +10,7 @@ make -j"$(nproc)" \
   KCFLAGS="-march=armv8.5-a+pauth+memtag -flegacy-pass-manager -Xclang -load -Xclang $(realpath scripts/pac-mte/libPMCPass.so)" \
   Image
 ```
-### step 3)
+### Step 3)
 start qemu and login VM
 ```c
 qemu-system-aarch64 \
