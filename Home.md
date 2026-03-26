@@ -3,12 +3,17 @@
 ssh alice@194.45.36.141
 ```
 ### Step 2)
-compile kernel and get `arch/arm64/boot/Image`
+compile kernel and get `arch/arm64/boot/Image` 
 ```c
 make -j"$(nproc)" \
   LLVM=1 LLVM_IAS=1 \
   KCFLAGS="-march=armv8.5-a+pauth+memtag -flegacy-pass-manager -Xclang -load -Xclang $(realpath scripts/pac-mte/libPMCPass.so)" \
   Image
+
+make -j"$(nproc)" \
+  LLVM=1 LLVM_IAS=1 \
+  KCFLAGS="-march=armv8.5-a+pauth+memtag -flegacy-pass-manager -Xclang -load -Xclang $(realpath scripts/pac-mte/libPMCPass.so)" \
+  M=net/ipv6 modules
 ```
 ### Step 3)
 copy ipv6.ko into shared folder so you can still access it when you enter VM later.
