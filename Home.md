@@ -24,4 +24,5 @@ qemu-system-aarch64 \
   -device virtio-blk-pci,drive=vda \
   -display none \
   -serial mon:stdio \
-  -append "console=ttyAMA0 root=/dev/vda rw earlycon=pl011,0x09000000 initcall_debug rcupdate.rcu_cpu_stall_timeout=20 log_buf_len=16M nokaslr"```
+  -append "console=ttyAMA0 root=/dev/vda rw earlycon=pl011,0x09000000 initcall_debug rcupdate.rcu_cpu_stall_timeout=20 log_buf_len=16M nokaslr"
+```
