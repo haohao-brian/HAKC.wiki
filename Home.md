@@ -11,7 +11,7 @@ make -j"$(nproc)" \
   Image
 ```
 ### Step 3)
-start qemu and login VM
+start qemu and login VM (username is `root` and no password)
 ```c
 qemu-system-aarch64 \
   -nographic \
