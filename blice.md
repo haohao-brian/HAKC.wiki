@@ -5,6 +5,8 @@ ssh blice@194.45.36.141
 ### Step 2)
 compile kernel and get `arch/arm64/boot/Image` 
 ```c
+cd ~/HAKC/MTE-kernel
+
 make -j"$(nproc)" \
   LLVM=1 LLVM_IAS=1 \
   KCFLAGS="-march=armv8.5-a+pauth+memtag -flegacy-pass-manager -Xclang -load -Xclang $(realpath scripts/pac-mte/libPMCPass.so)" \
