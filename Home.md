@@ -11,6 +11,12 @@ make -j"$(nproc)" \
   Image
 ```
 ### Step 3)
+copy ipv6.ko into shared folder so you can still access it when you enter VM later.
+```c
+cp /home/alice/HAKC/MTE-kernel/net/ipv6/ipv6.ko /home/alice/shared/
+```
+
+### Step 4)
 start qemu and login VM (username is `root` and no password)
 ```c
 qemu-system-aarch64 \
@@ -24,5 +30,27 @@ qemu-system-aarch64 \
   -device virtio-blk-pci,drive=vda \
   -display none \
   -serial mon:stdio \
+  -fsdev local,id=fsdev0,path=/home/alice/shared,security_model=none \
+  -device virtio-9p-pci,fsdev=fsdev0,mount_tag=hostshare \
   -append "console=ttyAMA0 root=/dev/vda rw earlycon=pl011,0x09000000 initcall_debug rcupdate.rcu_cpu_stall_timeout=20 log_buf_len=16M nokaslr"
+```
+
+step 5)
+If you see something like below, then you boot a VM and you are already inside VM. Congrats.
+```c
+Ubuntu 22.04.5 LTS ubuntu ttyAMA0
+
+ubuntu login: 
+```
+step 6)
+Access to the ipv6.ko file and insmod it.
+```c
+mkdir -p /mnt/hostshare
+mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/hostshare
+```
+
+step 7) 
+remember to poweroff when you want to exit a VM
+```c
+poweroff
 ```
