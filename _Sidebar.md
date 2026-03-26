@@ -1,5 +1,7 @@
 [Home](https://github.com/haohao-brian/HAKC/wiki)
 
+[blice](https://github.com/haohao-brian/HAKC/wiki/blice)
+
 I, HAKC Manual
 * [how to deal with percpu](https://github.com/haohao-brian/HAKC/wiki/how-to-deal-with-percpu%3F)
 * [Modification from HAKC original](https://github.com/haohao-brian/HAKC/wiki/Modification-from-HAKC-original)
