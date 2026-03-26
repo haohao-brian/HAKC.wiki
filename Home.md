@@ -47,6 +47,8 @@ Access to the ipv6.ko file and insmod it.
 ```c
 mkdir -p /mnt/hostshare
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/hostshare
+cd /mnt/hostshare
+insmod ipv6.ko
 ```
 
 ### Step 7) 
