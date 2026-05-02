@@ -61,5 +61,12 @@ insmod ipv6.ko
 ### Step 7) 
 remember to poweroff when you want to exit a VM
 ```c
+sudo systemctl disable --now snapd.service snapd.socket snapd.seeded.service
+sudo systemctl mask snapd.service snapd.socket snapd.seeded.service
+sudo systemctl stop 'snap-*.mount'
+sudo systemctl mask 'snap-*.mount'
+
+sudo rm -rf /snap /var/snap /var/lib/snapd /var/cache/snapd
+
 poweroff
 ```
