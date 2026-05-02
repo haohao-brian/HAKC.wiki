@@ -68,5 +68,8 @@ sudo systemctl mask 'snap-*.mount'
 
 sudo rm -rf /snap /var/snap /var/lib/snapd /var/cache/snapd
 
+printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
+apt update
+
 poweroff
 ```
