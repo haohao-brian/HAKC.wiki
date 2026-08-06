@@ -22,3 +22,6 @@ III, HAKC's Threat Model
 
 IV, Compartmentalization Reference
 * [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
+
+V, Reference
+* [test GRO is on or off of a net driver](https://github.com/haohao-brian/HAKC/wiki/test-GRO-is-on-or-off-of-a-net-driver)
