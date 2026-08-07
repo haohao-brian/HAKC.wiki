@@ -38,8 +38,28 @@ int main(int argc, char **argv)
 	return 0;
 }
 ```
-
 ## Code Explaination
+Total Byte copy_from_user
+```c
+struct ifreq          40 bytes
+struct ethtool_value   8 bytes
+─────────────────────────────
+                      48 bytes
+```
+
+Byte layout copy_from_user
+```c
+struct ifreq irq
+       ifr.ifr_name   16 bytes
+       ifr.ifr_data    8 bytes
+       (union remains 16 bytes)
+struct ethtool_value ev
+       ev.cmd          4 bytes
+       ev.data         4 bytes
+─────────────────────────────
+Total                 48 bytes
+```
+
 To set(turn on/off) or check the status of GRO of a net_device, you can assign `.cmd` with different values like below:
 ```c
 ETHTOOL_GGRO  // get GRO status of a net_device
