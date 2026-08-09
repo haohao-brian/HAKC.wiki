@@ -29,7 +29,7 @@ struct percpu_info {
   
 ```
 
-## 2. `get_percpu_info()` 做兩件事(fill in percpu_info)
+## 2. `get_percpu_info()` 做兩件事
 ```c
 static inline bool get_percpu_info(struct percpu_info *info)
 {
