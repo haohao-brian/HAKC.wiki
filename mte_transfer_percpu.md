@@ -1,3 +1,31 @@
+## 0. Background
+
+| Field | static | dynamic |
+| --- | --- | --- |
+| Memory Address Allocation | decided at compile time <br> DEFINE_PER_CPU | decided at runtime <br> alloc_percpu |
+| section | alloc_percpu | percpu chunk(執行期 allocator 配,可能在 vmalloc) |
+| lifecycle | 永遠存在,不會 free  | 可 free_percpu() 釋放  |
+| Detection | is_kernel_percpu_address(核心) <br> is_module_percpu_address(模組) |  is_dynamic_percpu_address  |
+
+ → 真正「需要分」的理由,一句話:static 的 void __percpu * 已經是可直接定址的 VA;dynamic 的是
+  offset,得先翻成真位址再翻回。
+
+dynamic percpu: 
+void __percpu * 是 raw offset,不是可直接用的位址,得先 pcpu_ptr_to_addr 翻成真位址、處理完再 addr_to_pcpu_ptr 翻回 offset 形式。
+翻譯公式(mm/percpu.c,SMP):
+  pcpu_ptr_to_addr(p)  = p + pcpu_base_addr - __per_cpu_start
+  addr_to_pcpu_ptr(a)  = a - pcpu_base_addr + __per_cpu_start
+
+static percpu: 
+static 路徑用 raw_cpu_ptr 繞過它
+
+  ▎ 「HAKC 用 get_percpu_info 先把那個 void __percpu * 洗乾淨(static top16=0xffff、dynamic 
+  ▎ top16=0,兩者都不算 signed,不剝)並分類。處理上作者本想分兩條:static 的 void __percpu * 是真 
+  ▎ VA,raw_cpu_ptr 直接上色;dynamic 的是 offset,得 pcpu_ptr_to_addr↔addr_to_pcpu_ptr 
+  ▎ 來回翻。pcpu_ptr_to_addr = p + pcpu_base_addr − __per_cpu_start,兩者共用同一公式。但那條 
+  ▎ static early-return 在這版是註解掉的,實際上兩種都走 dynamic 那條 flat 上色路 —— 這就是 bug 
+  ▎ 的所在。」
+
 
 ## 1. Introduction
 HAKC 自訂的小 struct(arch/arm64/kernel/hakc/hakc.c:34。它就是一張**「percpu 指標的描述卡」:
@@ -8,26 +36,14 @@ struct percpu_info {
     void *percpu_addr;              // ② 剝掉簽章後的「乾淨 token」
 };
 ```
-```c
-  
-  ┌─────────────┬─────────────────────────────────────────────┬──────────────────────────────┐
-  │    field    │                    meanings                 │        examples              │
-  ├─────────────┼─────────────────────────────────────────────┼──────────────────────────────┤
-  │             │                                             │ net->ipv6.icmp_sk            │
-  │ signed_addr │                                             │             = alloc_percpu() │
-  │             │                                             │                              │
-  ├─────────────┼─────────────────────────────────────────────┼──────────────────────────────┤
-  │ percpu_addr │ strip PAC off signed_addr                   │                              │
-  │             │ (clean signed_addr upper 16 bit to 0xffff)  │                              │
-  ├─────────────┼─────────────────────────────────────────────┼──────────────────────────────┤
-  │ is_percpu   │ Is this pointer __percpu?                   │                              │
-  ├─────────────┼─────────────────────────────────────────────┼──────────────────────────────┤
-  │             │ alloc_percpu(dynamically) or                │                              │
-  │ is_dynamic  │ DEFINE_PER_CPU(statically)                  │ is_dynamic_percpu_address 1  │
-  │             │                                             │                              │
-  └─────────────┴─────────────────────────────────────────────┴──────────────────────────────┘
-  
-```
+
+| Field | Meanings | Examples |
+| --- | --- | --- |
+| signed_addr |  | `net->ipv6.icmp_sk = alloc_percpu()` |
+| percpu_addr | strip PAC off signed_addr <br> (clean signed_addr upper 16 bit to 0xffff)  | |
+| is_percpu   | Is this pointer __percpu?                   |                              |
+| is_dynamic  | DEFINE_PER_CPU(statically) or alloc_percpu(dynamically) | is_dynamic_percpu_address 1  |
+
 
 ## 2. `get_percpu_info()` 做兩件事
 ```c
