@@ -3,6 +3,7 @@
 [blice](https://github.com/haohao-brian/HAKC/wiki/blice)
 
 I, HAKC Manual
+* [Why Global Variables do not need to be PAC MTE protected?](https://github.com/haohao-brian/HAKC/wiki/Why-Global-Variables-do-not-need-to-be-PAC-MTE-protected%3F)
 * [how to deal with percpu](https://github.com/haohao-brian/HAKC/wiki/how-to-deal-with-percpu%3F)
 * [Modification from HAKC original](https://github.com/haohao-brian/HAKC/wiki/Modification-from-HAKC-original)
 * [How to design a HAKC driver?](https://github.com/haohao-brian/HAKC/wiki/How-to-design-a-HAKC-driver%3F)
