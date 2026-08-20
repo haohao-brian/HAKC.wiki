@@ -1,5 +1,7 @@
-echo 0 > /proc/sys/net/ipv6/auto_flowlabels
 
+```bash
+echo 0 > /proc/sys/net/ipv6/auto_flowlabels
+```
 
 ECMP = Equal-Cost Multi-Path(等價多路徑路由)。 
 一般路由到一個目的地,只挑「一條最佳路徑」(cost/metric 最低那條)。
