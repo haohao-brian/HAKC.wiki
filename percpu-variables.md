@@ -1,1 +1,0 @@
-在 linux kernel 的 percpu variables 用在多處理器系統中，可以避免SMP
