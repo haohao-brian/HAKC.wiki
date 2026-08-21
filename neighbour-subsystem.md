@@ -8,7 +8,7 @@
 <img width="600" height="470" alt="image" src="https://github.com/user-attachments/assets/6f01e27e-4bc4-425d-aaec-07278e1a699a" />
 </br>
 <br></br>
-在上面的 ip6_finish_output2 源碼中調用了 __ipv6_neigh_lookup_noref 。他在 arp 緩存中進行查找，其第二個參數傳入的是路由下一跳 IP 信息。如果找不到則調用__neigh_create 創建一個鄰居。
+在上面的 ip6_finish_output2 源碼中調用了 __ipv6_neigh_lookup_noref 。他在 nd 緩存中進行查找，其第二個參數傳入的是路由下一跳 IP 信息。如果找不到則調用__neigh_create 創建一個鄰居。
 
 ## II, Netdevice Subsystem
 
