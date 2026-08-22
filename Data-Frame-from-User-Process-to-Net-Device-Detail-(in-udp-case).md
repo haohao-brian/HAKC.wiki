@@ -1,23 +1,16 @@
 # I, Background
 
-Belowing is a classic server program.
+Belowing is a classic server program. 
 
 ```c
 int main(){
     int fd = socket(AF_INET6, SOCK_DGRAM, 0);
-    bind(fd, ...);
-    listen(fd, ...);
-
-    cfd = accept();
-
-    // receive user's request
-    read(cfd, ...);
-
-    // user request handling
-    dosomething();
-
-    // return response to user
-    send(cfd, buf, sizeof(buf), 0);
+    bind(fd, &myaddr, ...);          // 綁一個 well-known port(讓 client 知道往哪送)
+    while (1) {
+        n = recvfrom(fd, buf, sizeof(buf), 0, &client, &clen);  // 收 datagram + 得知誰寄的
+        dosomething();
+        sendto(fd, resp, rlen, 0, &client, clen);               // 回給「那個 client 的位址」
+    }
 }
 ```
 
