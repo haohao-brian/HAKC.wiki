@@ -10,7 +10,12 @@
 <br>
 在上述 ip6_finish_output2 源碼中調用了 __ipv6_neigh_lookup_noref(dst->dev, nexthop),它在 ND 鄰居表(nd_tbl)的緩存中進行查找;其第二個參數 nexthop 為路由的下一跳位址,由 rt6_nexthop() 得出(路由有 gateway 時即 gateway 位址,否則為封包的目的位址 daddr)。若查找不到(neigh 為 NULL),則調用 __neigh_create(&nd_tbl, nexthop, dst->dev, false) 創建一個新的鄰居項。
 </br>
-
+```c
+struct neighbour *__neigh_create(...){
+    struct neighbour *n = neigh_alloc(tbl, dev);
+    
+}
+```
 ## II, Netdevice Subsystem
 
 
