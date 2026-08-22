@@ -13,6 +13,13 @@ int main(){
     }
 }
 ```
+Belowing is a classic send udp packet command.
+```bash
+# netcat
+echo hello | nc -u -6 ::1 8000
+# 或 python 一行
+python3 -c "import socket; s=socket.socket(socket.AF_INET6,socket.SOCK_DGRAM); s.sendto(b'hi',('::1',8000))"
+```
 
 # II, Neighbour Subsystem
 <br>
