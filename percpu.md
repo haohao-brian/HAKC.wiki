@@ -1,3 +1,34 @@
+Dynamic percpu is not like static percpu, you get to know the address range at compile time and booting time(in dmesg). 
+```c
+bool is_dynamic_percpu_address(unsigned long addr) {
+	struct pcpu_chunk *chunk, *next;
+	int slot;
+	enum pcpu_chunk_type type;
+	struct list_head *pcpu_slot;
+
+	void __percpu *base = __pcpu_ptr_to_addr(addr);
+
+	/* is it in the dynamic region (first chunk)? */
+	if (pcpu_addr_in_chunk(pcpu_first_chunk, base)) {
+		return true;
+	}
+
+	for (type = 0; type < PCPU_NR_CHUNK_TYPES; type++) {
+		pcpu_slot = pcpu_chunk_list(type);
+		for (slot = 0; slot < pcpu_nr_slots; slot++) {
+			list_for_each_entry_safe (chunk, next, &pcpu_slot[slot],
+						  list) {
+				if (pcpu_addr_in_chunk(chunk, base)) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+EXPORT_SYMBOL(is_dynamic_percpu_address);
+```
+
 ## 0. Background
 
 | Field | static | dynamic |
