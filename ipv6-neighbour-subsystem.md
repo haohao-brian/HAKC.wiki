@@ -8,8 +8,7 @@
 <img width="800" height="626" alt="image" src="https://github.com/user-attachments/assets/6f01e27e-4bc4-425d-aaec-07278e1a699a" />
 </br>
 <br></br>
-在上面的 ip6_finish_output2 源碼中調用了 __ipv6_neigh_lookup_noref 。他在 nd 緩存中進行查找，其第二個參數傳入的是路由下一跳 IP 信息。如果找不到則調用__neigh_create 創建一個鄰居。
-
+在上述 ip6_finish_output2 源碼中調用了 __ipv6_neigh_lookup_noref(dst->dev, nexthop),它在 ND 鄰居表(nd_tbl)的緩存中進行查找;其第二個參數 nexthop 為路由的下一跳位址,由 rt6_nexthop() 得出(路由有 gateway 時即 gateway 位址,否則為封包的目的位址 daddr)。若查找不到(neigh 為 NULL),則調用 __neigh_create(&nd_tbl, nexthop, dst->dev, false) 創建一個新的鄰居項。
 ## II, Netdevice Subsystem
 
 
