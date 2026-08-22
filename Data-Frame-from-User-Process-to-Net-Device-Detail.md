@@ -1,6 +1,27 @@
+# I, Background
 
+Belowing is a classic server program.
 
-# I, Neighbour Subsystem
+```c
+int main(){
+    int fd = socket(AF_INET6, SOCK_DGRAM, 0);
+    bind(fd, ...);
+    listen(fd, ...);
+
+    cfd = accept();
+
+    // receive user's request
+    read(cfd, ...);
+
+    // user request handling
+    dosomething();
+
+    // return response to user
+    send(cfd, buf, sizeof(buf), 0);
+}
+```
+
+# II, Neighbour Subsystem
 <br>
 <img width="490" height="350" alt="image" src="https://github.com/user-attachments/assets/b53e2e98-b008-4f73-976d-14e99e30a35a" />
 </br>
@@ -19,12 +40,12 @@ struct neighbour *__neigh_create(...){
 }
 ```
 
-## II, Netdevice Subsystem
+## III, Netdevice Subsystem
 
 <br>
 <img width="800" height="587" alt="image" src="https://github.com/user-attachments/assets/6d2d9177-47ef-4c6c-b833-490c15cbfb42" />
 </br>
 <br>
 <img width="800" height="981" alt="image" src="https://github.com/user-attachments/assets/c9b8e9f2-ac5e-454d-bb36-43b1a88ced04" />
-
 </br>
+send()
