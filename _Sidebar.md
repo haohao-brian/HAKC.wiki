@@ -3,8 +3,8 @@
 [blice](https://github.com/haohao-brian/HAKC/wiki/blice)
 
 Zero, Background
-* [TX call path from User Process to Net Device Detail (in udp and loopback case)](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case)
-* [RX call path from Net Device to User Process Detail (in udp and loopback case)](https://github.com/haohao-brian/HAKC/wiki/RX-call-path-from-Net-Device-to-User-Process-Detail-(in-udp-and-loopback-case)
+* [TX call path from User Process to Net Device Detail \(in udp and loopback case\)](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case)
+* [RX call path from Net Device to User Process Detail \(in udp and loopback case\)](https://github.com/haohao-brian/HAKC/wiki/RX-call-path-from-Net-Device-to-User-Process-Detail-(in-udp-and-loopback-case)
 
 
 I, HAKC Manual
