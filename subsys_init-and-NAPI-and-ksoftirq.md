@@ -2,4 +2,4 @@
 <br></br>
 <img width="900" height="417" alt="image" src="https://github.com/user-attachments/assets/73748d5a-bb5e-4c3e-93fa-f976977c9ebf" />
 <br></br>
-<img width="3800" height="1520" alt="image" src="https://github.com/user-attachments/assets/f42946c6-506b-4193-8c17-784785e66ef2" />
+<img width="900" height="360" alt="image" src="https://github.com/user-attachments/assets/a982bd46-460b-4698-9ed4-f537df64c8e9" />
