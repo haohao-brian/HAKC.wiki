@@ -1,3 +1,5 @@
 Welcome
 
 client or server both use `socket()` to create a socket descriptor.
+<br></br>
+<img width="800" height="510" alt="image" src="https://github.com/user-attachments/assets/5f8b18db-53ec-412f-ad95-a5325baf4f61" />
