@@ -3,7 +3,7 @@
 [blice](https://github.com/haohao-brian/HAKC/wiki/blice)
 
 Zero, Background
-* [Why Global Variables do not need to be PAC MTE protected?](https://github.com/haohao-brian/HAKC/wiki/Why-Global-Variables-do-not-need-to-be-PAC-MTE-protected%3F)
+* [TX call path from User Process to Net Device Detail (in udp and loopback case)](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case))
 
 
 I, HAKC Manual
