@@ -25,7 +25,20 @@ DEFINE_PER_CPU_ALIGNED(struct softnet_data, softnet_data);
 sd = this_cpu_ptr(&softnet_data);
 ```
 
-## IV, 
+## III, dynamic percpu
+
+For example. 
+```c
+// net/ipv6/addrconf.c:341  (snmp6_alloc_dev,一個網卡建 inet6_dev 時)
+idev->stats.ipv6 = alloc_percpu(struct ipstats_mib);
+#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
+    idev->stats.ipv6 = hakc_transfer_percpu_to_clique(idev->stats.ipv6,
+                          sizeof(struct ipstats_mib), __claque_id, __color);
+#endif
+```
+
+
+## IV, module-static percpu and moduleloader
 module 載入時 → RED 那輪 → 把 mod->percpus[RED](即 ipv6 模組 RED percpu section,含 rt6_uncached_list)的每個 CPU 副本,用 mte_set_mem_tag_range 上色成 RED。 所以 memory 確實被 loader 上色了,存取端只差一個簽名(PMCPass 漏的那塊,發現 C)—— 這跟我 sign-only 補簽後崩點前進的 runtime 結果一致。
 
 ```c
