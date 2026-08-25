@@ -1,9 +1,9 @@
+## Zero, Introduction
 `percpu pointer` can be classified into three types: (I)module-static, (II)kernel-static, (III)dynamic.
-Note that module-static and kernel-static used the same macro `DEFINE_PER_CPU_ALIGNED` in c. The difference is that c file is set to `obj-y`(in vmlinux) or `obj-m`(in *.ko). Same macro but in different file can be loaded into different section.
+Note that module-static and kernel-static used the same macro `DEFINE_PER_CPU_ALIGNED` in c. The difference is that c file is set to `obj-y`(in vmlinux) or `obj-m`(in *.ko). Same macro but in different file can be loaded into different section. 
 
-關鍵誤區:(A) 和 (B) 原始碼寫法完全一樣(都是 DEFINE_PER_CPU_ALIGNED)。差別不在 C 語法,而在那個 .c 被 
-  ▎ Makefile 編成 obj-m(→ ipv6.ko)還是 obj-y(→ vmlinux)。同一行程式碼搬到不同檔,就變不同類。_ALIGNED 只是強制 
-  ▎ cache line 對齊,跟「static/dynamic」無關。
+HAKC skip protecting (II)kernel-static cases. HAKC protects percpu pointer (I)module-static and (III)dynamic. For (I)module-static cases, HAKC  modified module-loader to detect all module-static percpu and do mte color at module-load time (note: only mte color, no pacia pointer, further pacia to the pointer is needed at module-runtime) and for (III)dynamic cases, HAKC supports an API function called `hakc_transfer_percpu_to_clique` but this API function needs to be instrumented by human.
+
 ## I, module-static percpu
 For example.
 ```c
@@ -15,6 +15,7 @@ struct uncached_list *ul = raw_cpu_ptr(&rt6_uncached_list);
 ```
 
 ## II, kernel-static percpu
+
 For example. 
 ```c
 // net/core/dev.c:404   (net/core 是核心網路,永遠 built-in)
@@ -24,7 +25,7 @@ DEFINE_PER_CPU_ALIGNED(struct softnet_data, softnet_data);
 sd = this_cpu_ptr(&softnet_data);
 ```
 
-
+## IV, 
 module 載入時 → RED 那輪 → 把 mod->percpus[RED](即 ipv6 模組 RED percpu section,含 rt6_uncached_list)的每個 CPU 副本,用 mte_set_mem_tag_range 上色成 RED。 所以 memory 確實被 loader 上色了,存取端只差一個簽名(PMCPass 漏的那塊,發現 C)—— 這跟我 sign-only 補簽後崩點前進的 runtime 結果一致。
 
 ```c
