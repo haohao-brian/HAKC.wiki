@@ -6,6 +6,19 @@ echo 0 > /proc/sys/net/ipv6/auto_flowlabels
 echo 0 > /proc/sys/net/ipv6/flowlabel_state_ranges
 (/mnt/shared/udplisten 9999 &) ; sleep 1 ; /mnt/shared/udp 9999 ; echo RC=$?
 ```
+```bash
+sysctl -w net.ipv6.conf.all.dad_transmits=0 \
+          net.ipv6.conf.default.dad_transmits=0 \
+          net.ipv6.conf.enp0s2.dad_transmits=0 \
+          net.ipv6.conf.all.router_solicitations=0 \
+          net.ipv6.conf.default.router_solicitations=0 \
+          net.ipv6.conf.enp0s2.router_solicitations=0
+
+ip link set enp0s2 up
+ip addr add 10.0.2.15/24 dev enp0s2
+ip route add default via 10.0.2.2
+```
+
 ```c
 // /home/alice/udplisten.c
 /* udplisten.c -- bind a UDP6 socket to [::]:<port> and block for ONE datagram.
