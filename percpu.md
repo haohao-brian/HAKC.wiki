@@ -1,3 +1,54 @@
+`percpu pointer` can be classified into three types: (I)module-static, (II)kernel-static, (III)dynamic.
+Note that module-static and kernel-static used the same macro `DEFINE_PER_CPU_ALIGNED` in c. The difference is that c file is set to `obj-y`(in vmlinux) or `obj-m`(in *.ko). Same macro but in different file can be loaded into different section.
+
+關鍵誤區:(A) 和 (B) 原始碼寫法完全一樣(都是 DEFINE_PER_CPU_ALIGNED)。差別不在 C 語法,而在那個 .c 被 
+  ▎ Makefile 編成 obj-m(→ ipv6.ko)還是 obj-y(→ vmlinux)。同一行程式碼搬到不同檔,就變不同類。_ALIGNED 只是強制 
+  ▎ cache line 對齊,跟「static/dynamic」無關。
+## I, module-static percpu
+For example.
+```c
+// net/ipv6/route.c:139
+static DEFINE_PER_CPU_ALIGNED(struct uncached_list, rt6_uncached_list);
+  
+// 存取(route.c:143)
+struct uncached_list *ul = raw_cpu_ptr(&rt6_uncached_list);
+```
+
+## II, kernel-static percpu
+For example. 
+```c
+// net/core/dev.c:404   (net/core 是核心網路,永遠 built-in)
+DEFINE_PER_CPU_ALIGNED(struct softnet_data, softnet_data);
+  
+// 存取(dev.c:3120)
+sd = this_cpu_ptr(&softnet_data);
+```
+
+
+module 載入時 → RED 那輪 → 把 mod->percpus[RED](即 ipv6 模組 RED percpu section,含 rt6_uncached_list)的每個 CPU 副本,用 mte_set_mem_tag_range 上色成 RED。 所以 memory 確實被 loader 上色了,存取端只差一個簽名(PMCPass 漏的那塊,發現 C)—— 這跟我 sign-only 補簽後崩點前進的 runtime 結果一致。
+
+```c
+// kernel/module.c:700-712(percpu_modalloc)
+  
+for_each_hakc_color(idx, color)
+{
+     result = percpu_modalloc_shdr(mod, &info->sechdrs[info->index.hakc_pcpu[idx]],
+                                   &mod->percpu_sizes[idx], &mod->percpus[idx]);
+     ...                           
+     if (mod->percpu_sizes[idx] > 0) {
+           int cpu;
+           for_each_possible_cpu (cpu) {
+               hakc_color_address(                       // ← 707: 對每個 CPU 的副本上色
+                   per_cpu_ptr(mod->percpus[idx], cpu),  
+                  color, mod->percpu_sizes[idx]);
+          }       
+     }   
+}
+
+#define for_each_hakc_color(idx, color) \
+    for (idx = 0, color = START_CLIQUE; idx < HAKC_COLOR_COUNT; idx++, color++)
+```
+
 Dynamic percpu is not like static percpu, you get to know the address range at compile time and booting time(in dmesg). 
 ```c
 bool is_dynamic_percpu_address(unsigned long addr) {
