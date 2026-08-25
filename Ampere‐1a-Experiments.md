@@ -18,7 +18,7 @@ ip link set enp0s2 up
 ip addr add 10.0.2.15/24 dev enp0s2
 ip route add default via 10.0.2.2
 ```
-
+## II, Server
 ```c
 // /home/alice/udplisten.c
 /* udplisten.c -- bind a UDP6 socket to [::]:<port> and block for ONE datagram.
@@ -63,6 +63,8 @@ int main(int argc, char **argv)
 	return 0;
 }
 ```
+
+## III, Client UDP packet sending
 ```c
 // /home/alice/udp.c
 /* udp.c -- send ONE UDP datagram to [::1]:<port>.
