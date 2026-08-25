@@ -18,6 +18,7 @@ I, HAKC Manual
 * [HAKC Transfer Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual)
 
 II, ApacheBench Test
+* [Ampereone Experiments](https://github.com/haohao-brian/HAKC/wiki/Ampere%E2%80%901a-Experiments)
 * [Raspberry Pi Setup](https://github.com/haohao-brian/HAKC/wiki/Raspberry-Pi-Setup)
 * [Ping Google for haohao‐brian](https://github.com/haohao-brian/HAKC/wiki/Ping-Google-for-haohao%E2%80%90brian)
 * [Ping Google Setup for Outsider](https://github.com/haohao-brian/HAKC/wiki/Ping-Google-Setup-for-Outsider)
