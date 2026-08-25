@@ -1,8 +1,8 @@
 ## Zero, Introduction
-`percpu pointer` can be classified into three types: (I)module-static, (II)kernel-static, (III)dynamic.
+`percpu pointer` can be classified into three types: **(I)module-static**, **(II)kernel-static**, **(III)dynamic**.
 Note that module-static and kernel-static used the same macro `DEFINE_PER_CPU_ALIGNED` in c. The difference is that c file is set to `obj-y`(in vmlinux) or `obj-m`(in *.ko). Same macro but in different file can be loaded into different section. 
 
-HAKC skip protecting (II)kernel-static cases. HAKC protects percpu pointer (I)module-static and (III)dynamic. For (I)module-static cases, HAKC  modified module-loader to detect all module-static percpu and do mte color at module-load time (note: only mte color, no pacia pointer, further pacia to the pointer is needed at module-runtime) and for (III)dynamic cases, HAKC supports an API function called `hakc_transfer_percpu_to_clique` but this API function needs to be instrumented by human.
+HAKC skip protecting **(II)kernel-static** cases. HAKC protects percpu pointer **(I)module-static** and **(III)dynamic**. For **(I)module-static** cases, HAKC  modified module-loader to detect all module-static percpu and do mte color at module-load time (note: only mte color, no `pacia` to the pointer, further `pacia` to the pointer is needed at module-runtime) and for **(III)dynamic** cases, HAKC supports an API function called `hakc_transfer_percpu_to_clique` but this API function needs to be instrumented by human.
 
 ## I, module-static percpu
 For example.
