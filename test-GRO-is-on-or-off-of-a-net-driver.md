@@ -1,5 +1,6 @@
 ## Brief
-This is a c program to tell if this net_device is gro on or off and set a net_device to gro on or off
+This is a c program to tell if this net_device is gro on or off and set a net_device to gro on or off.
+PS. You can use ethtool instead.
 
 ## Compile
 ```c
