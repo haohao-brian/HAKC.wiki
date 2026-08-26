@@ -18,6 +18,7 @@ I, HAKC Manual
 * [HAKC Transfer Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual)
 
 II, ApacheBench Test
+* [test GRO is on or off of a net driver](https://github.com/haohao-brian/HAKC/wiki/test-GRO-is-on-or-off-of-a-net-driver)
 * [Ampereone Experiments](https://github.com/haohao-brian/HAKC/wiki/Ampere%E2%80%901a-Experiments)
 * [Raspberry Pi Setup](https://github.com/haohao-brian/HAKC/wiki/Raspberry-Pi-Setup)
 * [Ping Google for haohao‐brian](https://github.com/haohao-brian/HAKC/wiki/Ping-Google-for-haohao%E2%80%90brian)
@@ -31,6 +32,5 @@ IV, Compartmentalization Reference
 * [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
 
 V, Reference
-* [test GRO is on or off of a net driver](https://github.com/haohao-brian/HAKC/wiki/test-GRO-is-on-or-off-of-a-net-driver)
 * [mte_transfer_percpu](https://github.com/haohao-brian/HAKC/wiki/mte_transfer_percpu)
 * [icmpv6_sk_init](https://github.com/haohao-brian/HAKC/wiki/icmpv6_sk_init)
