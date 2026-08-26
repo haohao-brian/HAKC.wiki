@@ -1,3 +1,13 @@
+```bash
+# 重建(你的 CONFIG_BNXT=n build 會含全部修正)+ deploy Image+ipv6.ko,開機後:
+lsmod | grep -E "conntrack|ip6_table|defrag_ipv6"    # 看有沒有
+modprobe -r ip6_tables iptable_nat nf_nat nf_conntrack nf_defrag_ipv6 2>/dev/null  # 卸掉
+sudo insmod .../ipv6.ko
+# 然後跑你的 udplisten + udp_send
+
+如果卸不乾淨或還崩在 nf_hook_slow/check_hakc。
+```
+
 
 ```bash
 mount -t 9p -o trans=virtio shared /mnt/shared
