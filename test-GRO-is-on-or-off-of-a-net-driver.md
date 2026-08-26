@@ -8,11 +8,14 @@ gcc -O2 -o gro gro.c
 ## How to run?
 ```python
 # tell a net_device is gro status (on or off)
-./gro enp0s2
+sudo ./gro enp0s2
 # set a net_device to gro off
-./gro enp0s2 off
+sudo ./gro enp0s2 off
 # set a net_device to gro on
-./gro enp0s2 on
+sudo ./gro enp0s2 on
+
+# quick turn off all the net_device gro
+for i in $(ls /sys/class/net); do sudo ./gro "$i" off; done
 ```
 
 ## C source code
