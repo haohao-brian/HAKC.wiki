@@ -34,3 +34,4 @@ IV, Compartmentalization Reference
 V, Reference
 * [mte_transfer_percpu](https://github.com/haohao-brian/HAKC/wiki/mte_transfer_percpu)
 * [icmpv6_sk_init](https://github.com/haohao-brian/HAKC/wiki/icmpv6_sk_init)
+* [crash dump](https://github.com/haohao-brian/HAKC/wiki/crash-dump)
