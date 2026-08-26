@@ -31,7 +31,10 @@ III, HAKC's Threat Model
 IV, Compartmentalization Reference
 * [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
 
-V, Reference
+V, Compartmentalization Reference
+* [ipv4 arp](https://github.com/haohao-brian/HAKC/wiki/ipv4-arp)
+
+VI, Reference
 * [mte_transfer_percpu](https://github.com/haohao-brian/HAKC/wiki/mte_transfer_percpu)
 * [icmpv6_sk_init](https://github.com/haohao-brian/HAKC/wiki/icmpv6_sk_init)
 * [crash dump](https://github.com/haohao-brian/HAKC/wiki/crash-dump)
