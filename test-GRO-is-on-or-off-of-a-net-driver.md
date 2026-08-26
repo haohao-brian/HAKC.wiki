@@ -1,7 +1,20 @@
-## Give a net driver card name, and this user app would print whether the gro is on or off
+## Brief
+This is a c program to tell if this net_device is gro on or off and set a net_device to gro on or off
+
+## Compile
 ```c
-cc -O2 -o /root/gro /root/gro.c && ./gro enp0s2
+gcc -O2 -o gro gro.c
 ```
+## How to run?
+```python
+# tell a net_device is gro status (on or off)
+./gro enp0s2
+# set a net_device to gro off
+./gro enp0s2 off
+# set a net_device to gro on
+./gro enp0s2 on
+```
+
 ## C source code
 ```c
 #include <stdio.h>
