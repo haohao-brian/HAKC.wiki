@@ -1,4 +1,4 @@
-I, Linker
+## I, Linker
 
 PMCPass.cpp skip checking some pointer cases. By the word `checking`, I mean exactly the HAKC function `check_hakc_data_access`, which got instrumented all around inside `net/ipv6/*.c` before `load/store` a pointer.
 Under most cases, all pointers inside `net/ipv6/*.c` as an argument of `ldr/str` need to have `bl check_hakc_data_access` 
@@ -14,7 +14,7 @@ I actually found that `Global Variables` is considered should-not-be-checked poi
 
 The reason is that global variables' pointer (a 64-bit address) is constant at compiling linker stage, for example, `&init_net`. Not like an address read from memory like `sk->sk_net`. For an address like `&init_net` decided at compile time, we don't need to worry about the address being hijacked, so these pointers can skip checking.
 
-II, Local Variables
+## II, Local Variables
 ```c
   bool isStackAllocatedObject(Value *v) {  
       return isa<AllocaInst>(getDef(v));
@@ -22,7 +22,7 @@ II, Local Variables
 ```
 The stack object (ex: int arr[] inside a function, etc), will not be under protection of HAKC, which means there is no `pacia` and no `autia` to such pointer address and no `stg` and no `ldg` to such object. Well, there is a bug inside mit-ll's work (the repo `mit-ll/HAKC`). 
 
-III, findDefChain() in PMCPass.cpp
+## III, findDefChain() in PMCPass.cpp
   它從指標存取往回走,會穿過這些(457 那串 dyn_cast):
   - GEP、BitCast、PtrToInt、IntToPtr、SExt、BinaryOperator(運算元是指標時)
 
