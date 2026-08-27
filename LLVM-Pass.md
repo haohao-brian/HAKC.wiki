@@ -7,6 +7,6 @@ First, build the HAKC LLVM pass that will be used to instrument the kernel sourc
 ```bash
 cd PMC-Pass
 mkdir build && cd build
-cmake -DLT_LLVM_INSTALL_DIR=/usr/lib/llvm-11 -DPMC_LLVM_VERSION=11.1.0 ..
+cmake -DLT_LLVM_INSTALL_DIR=/home/elice/opt/llvm-11 -DPMC_LLVM_VERSION=11.1.0 ..
 cmake --build .
 ```
