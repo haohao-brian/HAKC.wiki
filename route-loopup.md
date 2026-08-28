@@ -2,7 +2,7 @@
 <img width="900" height="458" alt="image" src="https://github.com/user-attachments/assets/2b448b7d-1e67-47a2-86a9-87c4ed36353e" />
 <br></br>
 
-網路在送封包的時候使用 `namespace` 大致的原理就是socket上紀錄了其歸屬的`namespace`，需要查找路由表之前先找到該`namespace`，再找到`namespace`中的路由表，在開始做「路由查找」，呼叫「路由查找」在 網路層(IP層) 裡面由發送函數`ip_queue_xmit`調用`ip_route_output_ports`。
+網路在送封包的時候使用`namespace`大致的原理就是socket上紀錄了其歸屬的`namespace`，需要查找路由表之前先找到該`namespace`，再找到`namespace`中的路由表，在開始做「路由查找」，呼叫「路由查找」在 網路層(IP層) 裡面由發送函數`ip_queue_xmit`調用`ip_route_output_ports`。
 <br></br>
 
 ```c
