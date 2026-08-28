@@ -6,49 +6,6 @@
 
 ---
 
-## 一、模型:一根指標 = 「身分」+「標籤」
-
-一根 64-bit 指標拆成兩半:
-
-```
-┌─────────────── 高 16 bit ───────────────┬──────── 低 48 bit ────────┐
-│  PAC 簽章 + 顏色  =「標籤」              │  位址  =「身分」          │
-│  (這根指標屬於哪個 compartment/clique)  │  (指向記憶體裡哪個 object)│
-└──────────────────────────────────────────┴───────────────────────────┘
-```
-
-- **身分(低 48 bit)**:指向哪個 object。撕掉標籤後就剩它。
-- **標籤(高位 PAC)**:這根指標「屬於誰」——用哪個 clique 的金鑰簽的。
-
-**關鍵事實**:同一個 object,可以有很多根指向它的指標,**各自帶不同標籤**。標籤不是 object 的屬性,是**指標的屬性**。
-
----
-
-## 二、保護在「指標」上,不在「object」上
-
-- object 就是記憶體裡那個 struct(`fib6_nh`、`net_device`、`inet6_dev`…)。它**不記錄「誰能用我」**。
-- 在 **codegenN**,MTE tag-check 是**關的**(TCF=NONE)→ enforcement **完全靠指標上的 PAC 標籤**,跟 object 的記憶體 tag 無關。
-- 所以 HAKC 的檢查是在問**指標**:「你這根指標的標籤,是不是我這個 compartment?」
-
-> 核心:**「指標 vs object」的問題,永遠是「指標的標籤對不對」,而不是「object 本身好不好」。** object 的資料從頭到尾都是對的,錯的只是「拿來指它的那根指標,標籤不是我要的 clique」。
-
----
-
-## 三、HAKC 檢查 = `autia` 問一個是非題
-
-ipv6 的碼屬於 **RED clique**(`HAKC_MODULE_CLAQUE(2, RED_CLIQUE, …)`)。當 ipv6 插樁碼要 deref 一根指標:
-
-```
-CPU 用 RED 的金鑰對這根指標做 autia:
-   標籤 == RED   → 通過,正常 deref
-   標籤 != RED   → autia 失敗 → FEAT_FPAC → 硬體 fault → 崩(do_ptrauth)
-   (沒標籤/raw)  → 也失敗 → 崩
-```
-
-（FEAT_FPAC 的意義:驗**失敗就當場硬崩**,不是默默放行。）
-
----
-
 ## 四、為什麼 `__find_rr_leaf` 會炸(把模型套上去)
 
 路由查找 `__find_rr_leaf → find_match` 是 **RED 的碼**,但它讀的是**別人的 object、別人標籤的指標**:
