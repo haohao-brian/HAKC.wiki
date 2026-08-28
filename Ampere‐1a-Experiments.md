@@ -123,5 +123,6 @@ int main(int argc, char **argv)
 Python測試腳本：
 
 ```python
-strace -f -e trace=network python3 -c 'import socket;s=socket.socket(10,2);s.sendto(b"hello",("::1",9999));s.close()'
+# strace -f -e trace=network python3 -c 'import socket;s=socket.socket(10,2);s.sendto(b"hello",("::1",9999));s.close()'
+python3 -c 'import socket;s=socket.socket(10,2);s.sendto(b"hello",("::1",9999));s.close()'
 ```
