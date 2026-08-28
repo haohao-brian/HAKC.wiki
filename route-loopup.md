@@ -91,6 +91,12 @@ static inline bool ip6_ignore_linkdown(const struct net_device *dev)
   hakc_dev_net、hakc_sign_netdev、hakc_skb_to_core)也逐一補進草稿嗎?這樣整份 defend
   時每隻都有「原本→改後→為何」。
 
+<br></br>
+
+<br></br>
+<img width="900" height="709" alt="image" src="https://github.com/user-attachments/assets/a529e287-58c9-43db-b0ef-d49194839dc1" />
+<br></br>
+
 ```mermaid
 flowchart TB
   subgraph U["使用者行程"]
