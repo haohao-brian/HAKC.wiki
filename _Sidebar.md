@@ -30,6 +30,7 @@ III, HAKC's Threat Model
 
 IV, Compartmentalization Reference
 * [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
+* [HAKC API rules](https://github.com/haohao-brian/HAKC/wiki/HAKC-API-rules)
 
 V, IPv4
 * [ipv4 arp](https://github.com/haohao-brian/HAKC/wiki/ipv4-arp)
