@@ -1,19 +1,14 @@
 
-> [!IMPORTANT]
-> 路由表找的 call path 有點長，是：
-> ip_route_output_ports
-> └ ip_route_output_flow
->   └ __ip_route_output_key()
->     └ ip_route_output_key_hash
->       └ ip_route_output_key_hash_rcu
+<img width="900" height="458" alt="image" src="https://github.com/user-attachments/assets/2b448b7d-1e67-47a2-86a9-87c4ed36353e" />
+
 
 
 ```c
-  static inline bool ip6_ignore_linkdown(const struct net_device *dev)
-  {
-      const struct inet6_dev *idev = __in6_dev_get(dev);   // deref #1: dev->ip6_ptr
-      return !!idev->cnf.ignore_routes_with_linkdown;      // deref #2: idev->cnf
-  } 
+static inline bool ip6_ignore_linkdown(const struct net_device *dev)
+{
+    const struct inet6_dev *idev = __in6_dev_get(dev);   // deref #1: dev->ip6_ptr
+    return !!idev->cnf.ignore_routes_with_linkdown;      // deref #2: idev->cnf
+} 
 ```  
 
 
