@@ -1,17 +1,28 @@
+
+> [!IMPORTANT]
+> 路由表找的 call path 有點長，是：
+> ip_route_output_ports => ip_route_output_flow => __ip_route_output_key()
+
+
+```c
   static inline bool ip6_ignore_linkdown(const struct net_device *dev)
   {
       const struct inet6_dev *idev = __in6_dev_get(dev);   // deref #1: dev->ip6_ptr
       return !!idev->cnf.ignore_routes_with_linkdown;      // deref #2: idev->cnf
-  }   
+  } 
+```  
+
+
   語意:路由查找時,對一個候選的 FIB nexthop,問「這條路由的網卡 link 掉了、要不要略過它?」——讀該網卡的
   inet6_dev->cnf.ignore_routes_with_linkdown 這個設定旗標。
   
   被誰呼叫(route.c:858,find_match)
-  
+```c
   if (hakc_ip6_ignore_linkdown(nh->fib_nh_dev) &&
       nh->fib_nh_flags & RTNH_F_LINKDOWN &&
       !(strict & RT6_LOOKUP_F_IGNORE_LINKSTATE))
           goto out;
+```
   find_match 在 __find_rr_leaf(路由多路徑挑選)裡逐個 nexthop 評分,這行是其中一個過濾條件。
 
   為什麼原版會 FPAC
