@@ -76,6 +76,8 @@ int main(int argc, char **argv)
 
 ## III, Client UDP packet sending
 提供兩種測試腳本 c 和 python3，兩者syscall是一樣的。如果socket被create以後沒有close，python有ResourceWarning會自動插入socket close，但是 c 不會。
+
+C 語言 測試腳本：
 ```c
 // /home/alice/udp.c
 /* udp.c -- send ONE UDP datagram to [::1]:<port>.
@@ -117,6 +119,8 @@ int main(int argc, char **argv)
 	return (n < 0) ? 1 : 0;
 }
 ```
+
+Python測試腳本：
 
 ```python
 strace -f -e trace=network python3 -c 'import socket;s=socket.socket(10,2);s.sendto(b"hello",("::1",9999));s.close()'
