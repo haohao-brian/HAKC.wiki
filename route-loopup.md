@@ -1,7 +1,7 @@
 
 <img width="900" height="458" alt="image" src="https://github.com/user-attachments/assets/2b448b7d-1e67-47a2-86a9-87c4ed36353e" />
-
-
+<br></br>
+網路在送封包的時候使用`namespace`大致的原理就是socket上紀錄了其歸屬的`namespace`，需要查找路由表之前先找到該`namespace`，再找到`namespace`中的路由表，在開始做「路由查找」。
 
 ```c
 static inline bool ip6_ignore_linkdown(const struct net_device *dev)
