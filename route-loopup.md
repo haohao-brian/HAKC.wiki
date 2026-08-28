@@ -1,7 +1,34 @@
 
 <img width="900" height="458" alt="image" src="https://github.com/user-attachments/assets/2b448b7d-1e67-47a2-86a9-87c4ed36353e" />
 <br></br>
-網路在送封包的時候使用`namespace`大致的原理就是socket上紀錄了其歸屬的`namespace`，需要查找路由表之前先找到該`namespace`，再找到`namespace`中的路由表，在開始做「路由查找」。
+網路在送封包的時候使用`namespace`大致的原理就是socket上紀錄了其歸屬的`namespace`，需要查找路由表之前先找到該`namespace`，再找到`namespace`中的路由表，在開始做「路由查找」，呼叫「路由查找」在 網路層(IP層) 裡面由發送函數`ip_queue_xmit`調用`ip_route_output_ports`。
+```c
+//file: net/ipv4/ip_output.c
+int ip_queue_xmit(struct net *net, ...){
+    ...
+    rt = ip_route_output_ports(sock_net(sk), fl4, sk,
+                                   daddr, inet->inet_saddr,
+                                   ......);
+    ...
+}
+```
+
+```c
+//file: include/net/ip_fib.h
+static inline int fib_lookup(struct net *net, ...){
+    struct sib_table *table;
+    table = fib_get_table(net, RT_TABLE_LOCAL);
+    table = fib_get_table(net, RT_TABLE_MAIN);
+    ...
+}
+
+static inline fib_table *fib_get_table(struct net *net, u32 id){
+    ptr = id == RT_TABLE_LOCAL ? 
+            &net->ipv4.fib_table_hash[RT_TABLE_INDEX] : 
+            &net->ipv4.fib_table_hash[RT_MAIN_INDEX];
+    return hlist_entry(ptr->first, struct fib_table, tb_hlist);
+}
+```
 
 ```c
 static inline bool ip6_ignore_linkdown(const struct net_device *dev)
