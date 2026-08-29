@@ -47,6 +47,7 @@ V, IPv4
 VI, IPv6
 * [hoplimit](https://github.com/haohao-brian/HAKC/wiki/hoplimit)
 * [subsys_init and NAPI and ksoftirq](https://github.com/haohao-brian/HAKC/wiki/subsys_init-and-NAPI-and-ksoftirq)
+* [MIB and udp and udplite](https://github.com/haohao-brian/HAKC/wiki/MIB-and-udp-and-udplite)
 
 VII, LLVM Pass
 * [LLVM Pass](https://github.com/haohao-brian/HAKC/wiki/LLVM-Pass)
