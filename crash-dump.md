@@ -1,3 +1,0 @@
-```bash
-ls /var/crash
-```
