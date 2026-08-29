@@ -3,7 +3,7 @@
 
 ## I, Management Information Base(MIB)
 
-它是 SNMP(網路管理協定) 的概念:一份標準化的「可被管理/查詢的物件清單」,主要就是各種計數器和狀態。每個協定定義自己的 MIB(它對外公開哪些統計)。Linux 就把這些每個協定的計數器表存在記憶體(那些 xxx_mib struct),再透過 /proc/net/snmp、/proc/net/snmp6 秀出來給 snmpd、netstat -s 之類的工具讀。
+它是 SNMP(網路管理協定) 的概念:一份標準化的「可被管理/查詢的物件清單」,主要就是各種計數器和狀態。每個協定定義自己的 MIB(它對外公開哪些統計)。Linux 就把這些每個協定的計數器表存在記憶體(那些 struct *_mib),再透過 /proc/net/snmp、/proc/net/snmp6 秀出來給 snmpd、netstat -s 之類的工具讀。
 
 ## II, 為什麼 struct udp_mib 統計要分 udp / udplite ?
 
