@@ -31,6 +31,7 @@ III, HAKC's Threat Model
 IV, Compartmentalization Reference
 * [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
 * [HAKC API rules](https://github.com/haohao-brian/HAKC/wiki/HAKC-API-rules)
+* [Why struct net_device can only use hakc_sign_pointer_with_color but not hakc_transfer_to_clique?](https://github.com/haohao-brian/HAKC/wiki/Why-struct-net_device-can-only-use-hakc_sign_pointer_with_color-but-not-hakc_transfer_to_clique%3F)
 
 V, IPv4
 * [網卡啟動準備](https://github.com/haohao-brian/HAKC/wiki/%E7%B6%B2%E5%8D%A1%E5%95%9F%E5%8B%95%E6%BA%96%E5%82%99)
