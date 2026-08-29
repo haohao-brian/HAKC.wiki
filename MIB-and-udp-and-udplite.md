@@ -1,4 +1,8 @@
+<img width="900" height="505" alt="image" src="https://github.com/user-attachments/assets/14efa5f5-ad03-4af1-9b25-497c061e7a16" />
+<br></br>
+
 ## I, Management Information Base(MIB)
+
 它是 SNMP(網路管理協定) 的概念:一份標準化的「可被管理/查詢的物件清單」,主要就是各種計數器和狀態。每個協定定義自己的 MIB(它對外公開哪些統計)。Linux 就把這些每個協定的計數器表存在記憶體(那些 xxx_mib struct),再透過 /proc/net/snmp、/proc/net/snmp6 秀出來給 snmpd、netstat -s 之類的工具讀。
 
 ## II, 為什麼 struct udp_mib 統計要分 udp / udplite ?
@@ -11,4 +15,3 @@ udplite 給能容忍錯誤的媒體用 —— 例如即時語音/視訊 codec(Vo
 
 因為它們是兩個不同協定(不同協定號、不同 socket:SOCK_DGRAM + IPPROTO_UDPLITE)。就像 TCP 和 UDP 的統計要分開一樣,你才能在 /proc/net/snmp6 看到「UDP 走了多少 / UDP-Lite 走了多少」各自的量。
 
-<img width="1960" height="505" alt="image" src="https://github.com/user-attachments/assets/7710ec39-88cb-4fba-a2cb-d9bae8cef3dd" />
