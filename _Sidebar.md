@@ -50,4 +50,4 @@ VII, LLVM Pass
 
 VIII, Reference
 * [icmpv6_sk_init](https://github.com/haohao-brian/HAKC/wiki/icmpv6_sk_init)
-* [crash dump](https://github.com/haohao-brian/HAKC/wiki/crash-dump)
+* [dhclient -v](https://github.com/haohao-brian/HAKC/wiki/what-is-%60dhclient-%E2%80%90v%60%3F)
