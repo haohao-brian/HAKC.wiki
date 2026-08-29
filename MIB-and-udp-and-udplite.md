@@ -7,7 +7,7 @@
 
 以 linux 裡面 `net/ipv6/udp.c` 的命名潛規則來說，一顆計數器叫做 mib 並且為一個整數，多顆 mib 組成計數器陣列 mibs[]，**計數器陣列**通常全部被一個 __percpu percpu 指向，命名規則為 `struct *_mib __percpu`，其中的`*`取決於網卡支援的協議名稱，計數器陣列的一些例子：struct udp_mib __percpu, struct tcp_mib __percpu, etc.，並且支援多核心同時access，所以須注意 race condition，可以參考上面的指標關係圖。
 
-以 實驗 `start-server-ampere.sh` 來說(送一顆udp封包)，會撞到兩個計數器（如上圖所示）。udp可以細分為： udplite 和 普通 udp，下面展開説。
+以 實驗 `start-server-ampere.sh` 來說(送一顆udp封包，實驗送的封包走的協議非udplite，為普通udp)，會撞到兩個計數器（如上圖所示）。udp可以細分為： udplite 和 普通 udp，下面展開説。
 
 ## II, 為什麼 struct udp_mib __percpu 統計要再進一步細分 udp / udplite ?
 
