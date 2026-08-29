@@ -10,3 +10,5 @@ UDP-Lite(RFC 3828) 改成:讓應用程式自己指定「checksum 只保護前面
 udplite 給能容忍錯誤的媒體用 —— 例如即時語音/視訊 codec(VoIP、串流)。這類 codec 拿到「幾個 bit 壞掉的音框」,往往比「整包丟失」好處理(壞一點點 = 小雜訊,丟整包 = 卡頓)。在容易出錯的鏈路(無線) 上特別有用:UDP 會丟包,UDP-Lite 把「半壞的」也交出去讓 codec 自己想辦法。它是不同的協定號(IPPROTO_UDPLITE = 136,UDP 是 17)。
 
 因為它們是兩個不同協定(不同協定號、不同 socket:SOCK_DGRAM + IPPROTO_UDPLITE)。就像 TCP 和 UDP 的統計要分開一樣,你才能在 /proc/net/snmp6 看到「UDP 走了多少 / UDP-Lite 走了多少」各自的量。
+
+<img width="1960" height="505" alt="image" src="https://github.com/user-attachments/assets/7710ec39-88cb-4fba-a2cb-d9bae8cef3dd" />
