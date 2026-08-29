@@ -1,0 +1,12 @@
+## I, Management Information Base(MIB)
+它是 SNMP(網路管理協定) 的概念:一份標準化的「可被管理/查詢的物件清單」,主要就是各種計數器和狀態。每個協定定義自己的 MIB(它對外公開哪些統計)。Linux 就把這些每個協定的計數器表存在記憶體(那些 xxx_mib struct),再透過 /proc/net/snmp、/proc/net/snmp6 秀出來給 snmpd、netstat -s 之類的工具讀。
+
+## II, 為什麼統計要分 udp / udplite
+
+普通 UDP 的 checksum:UDP 的檢查碼涵蓋整個封包(header + 全部 payload)。只要 payload 任何一個 bit 壞掉,checksum 對不上 → 整包丟掉。
+
+UDP-Lite(RFC 3828) 改成:讓應用程式自己指定「checksum 只保護前面 N bytes」(例如只保護 header、或 header + 關鍵資料),後面的 payload 不做檢查。所以 payload 有幾個 bit 壞掉 → 照樣送給應用程式,不丟包。
+
+udplite 給能容忍錯誤的媒體用 —— 例如即時語音/視訊 codec(VoIP、串流)。這類 codec 拿到「幾個 bit 壞掉的音框」,往往比「整包丟失」好處理(壞一點點 = 小雜訊,丟整包 = 卡頓)。在容易出錯的鏈路(無線) 上特別有用:UDP 會丟包,UDP-Lite 把「半壞的」也交出去讓 codec 自己想辦法。它是不同的協定號(IPPROTO_UDPLITE = 136,UDP 是 17)。
+
+因為它們是兩個不同協定(不同協定號、不同 socket:SOCK_DGRAM + IPPROTO_UDPLITE)。就像 TCP 和 UDP 的統計要分開一樣,你才能在 /proc/net/snmp6 看到「UDP 走了多少 / UDP-Lite 走了多少」各自的量。
