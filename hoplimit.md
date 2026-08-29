@@ -14,7 +14,7 @@
   這就是它為什麼要 dst->dev → idev → cnf.hop_limit —— 去讀「這張介面預設每個封包給幾跳」。跟 nexthop 的
   dev→idev(讀 ignore_routes_with_linkdown)碰巧走同樣的物件鏈,但讀的是不同欄位、為了不同目的。
 
-由於目前 kernel 使用 MTE-kernel，目前我還沒有寫到設定hoplimit這一個值相關的功能，所以目前的就是先暫時 early return 跳過下面程式碼，返回預設值 64。
+由於目前 kernel 使用 MTE-kernel，目前我還沒有寫到設定hoplimit這一個值相關的功能，所以目前的就是先暫時 early return 跳過下面程式碼，永遠返回預設值 64。
 
 ```diff
 diff --git a/MTE-kernel/net/ipv6/output_core.c b/MTE-kernel/net/ipv6/output_core.c
