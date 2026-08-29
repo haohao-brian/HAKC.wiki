@@ -33,6 +33,7 @@ IV, Compartmentalization Reference
 * [HAKC API rules](https://github.com/haohao-brian/HAKC/wiki/HAKC-API-rules)
 
 V, IPv4
+* [網卡啟動準備](https://github.com/haohao-brian/HAKC/wiki/%E7%B6%B2%E5%8D%A1%E5%95%9F%E5%8B%95%E6%BA%96%E5%82%99)
 * [ipv4 arp](https://github.com/haohao-brian/HAKC/wiki/ipv4-arp)
 * [route lookup](https://github.com/haohao-brian/HAKC/wiki/route-loopup)
 * [skb & 傳輸層](https://github.com/haohao-brian/HAKC/wiki/skb-and-%E5%82%B3%E8%BC%B8%E5%B1%A4)
