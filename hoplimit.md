@@ -14,37 +14,25 @@
   這就是它為什麼要 dst->dev → idev → cnf.hop_limit —— 去讀「這張介面預設每個封包給幾跳」。跟 nexthop 的
   dev→idev(讀 ignore_routes_with_linkdown)碰巧走同樣的物件鏈,但讀的是不同欄位、為了不同目的。
 
+  目前的解法就是先early return 預設值 64。
 
-```c
-@@ -139,12 +139,30 @@ int ip6_dst_hoplimit(struct dst_entry *dst)
+```diff
+diff --git a/MTE-kernel/net/ipv6/output_core.c b/MTE-kernel/net/ipv6/output_core.c
+index 5f6f6ff99..bd0b9cc6a 100644
+--- a/MTE-kernel/net/ipv6/output_core.c
++++ b/MTE-kernel/net/ipv6/output_core.c
+@@ -134,6 +134,13 @@ EXPORT_SYMBOL(ip6_find_1stfragopt);
+ #if IS_ENABLED(CONFIG_IPV6)
+ int ip6_dst_hoplimit(struct dst_entry *dst)
+ {
++#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
++        /* DELIBERATE BEHAVIOR DEVIATION (not a HAKC-transparent fix): return the
++         * IPv6 default hoplimit directly, skipping the dst->dev -> idev->cnf read
++         * (and the RTAX_HOPLIMIT metric). Avoids re-signing dst->dev on the warm
++         * cached-route send path. IGNORES conf/<if>/hop_limit + per-route metric. */
++        return 64; /* IPV6_DEFAULT_HOPLIMIT */
++#endif
+        int hoplimit = dst_metric_raw(dst, RTAX_HOPLIMIT);
+        if (hoplimit == 0) {
                 struct net_device *dev = dst->dev;
-                struct inet6_dev *idev;
- 
-+#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
-+               /* dst->dev is raw/other-clique on the warm cached route path; re-sign
-+                * dev + idev (and dev_net in the idev==NULL branch) for the ipv6 clique
-+                * so ->ip6_ptr / ->cnf authenticate. Same as hakc_ip6_ignore_linkdown. */
-+               dev = (struct net_device *)hakc_sign_pointer_with_color(
-+                       HAKC_GET_SAFE_PTR((void *)dev), __claque_id, false);
-+#endif
-                rcu_read_lock();
-                idev = __in6_dev_get(dev);
-+#if IS_ENABLED(CONFIG_PAC_MTE_COMPART_IPV6)
-+               idev = (struct inet6_dev *)hakc_sign_pointer_with_color(
-+                       HAKC_GET_SAFE_PTR((void *)idev), __claque_id, false);
-+               if (idev)
-+                       hoplimit = idev->cnf.hop_limit;
-+               else
-+                       hoplimit = ((struct net *)hakc_sign_pointer_with_color(
-+                               HAKC_GET_SAFE_PTR((void *)dev_net(dev)), __claque_id,
-+                               false))->ipv6.devconf_all->hop_limit;
-+#else
-                if (idev)
-                        hoplimit = idev->cnf.hop_limit;
-                else
-                        hoplimit = dev_net(dev)->ipv6.devconf_all->hop_limit;
-+#endif
-                rcu_read_unlock();
-        }
-        return hoplimit;
 ```
