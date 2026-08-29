@@ -9,7 +9,7 @@
 
 以 實驗 `start-server-ampere.sh` 來說(送一顆udp封包)，會撞到兩個計數器（如上圖所示）。udp可以細分為： udplite 和 普通 udp，下面展開説。
 
-## II, 為什麼 struct udp_mib __percpu 統計要分 udp / udplite ?
+## II, 為什麼 struct udp_mib __percpu 統計要再進一步細分 udp / udplite ?
 
 普通 UDP 的 checksum:UDP 的檢查碼涵蓋整個封包(header + 全部 payload)。只要 payload 任何一個 bit 壞掉,checksum 對不上 → 整包丟掉。
 
