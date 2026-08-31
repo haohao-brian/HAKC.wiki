@@ -12,7 +12,6 @@ I, HAKC Manual
 * [Why Global Variables do not need to be PAC MTE protected?](https://github.com/haohao-brian/HAKC/wiki/Why-Global-Variables-do-not-need-to-be-PAC-MTE-protected%3F)
 * [Modification from HAKC original](https://github.com/haohao-brian/HAKC/wiki/Modification-from-HAKC-original)
 * [How to design a HAKC driver?](https://github.com/haohao-brian/HAKC/wiki/How-to-design-a-HAKC-driver%3F)
-* [Some Special Case](https://github.com/haohao-brian/HAKC/wiki/Some-Special-Case)
 * [HAKC Color Mismatch Case Study](https://github.com/haohao-brian/HAKC/wiki/HAKC-Color-Mismatch-Case-Study)
 * [HAKC hakc_safe_ptr Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-hakc_safe_ptr-Manual)
 * [HAKC Transfer Manual](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual)
