@@ -1,10 +1,11 @@
+This introduction is written for IPv4, for IPv6 readers, please go to next chapter in below.
 # I, UDP socket
 
 Belowing is a classic server program. 
 
 ```c
 int main(){
-    int fd = socket(AF_INET6, SOCK_DGRAM, 0);
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
     bind(fd, &myaddr, ...);          // 綁一個 well-known port(讓 client 知道往哪送)
     while (1) {
         n = recvfrom(fd, buf, sizeof(buf), 0, &client, &clen);  // 收 datagram + 得知誰寄的
