@@ -1,4 +1,4 @@
-This introduction is written for IPv4, for IPv6 readers, please go to next chapter in below.
+This introduction is written for IPv4, for IPv6 readers, please go to chapter VI.
 # I, UDP socket
 
 Belowing is a classic server program. 
