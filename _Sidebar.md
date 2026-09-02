@@ -23,7 +23,6 @@ III, HAKC's Threat Model
 * [OOB cross-clique attack](https://github.com/haohao-brian/HAKC/wiki/OOB-cross%E2%80%90clique-attack)
 
 IV, Compartmentalization Reference
-* [BULKHEAD vs HAKC](https://github.com/haohao-brian/HAKC/wiki/BULKHEAD-vs-HAKC-:-Some-Comparison)
 * [HAKC API rules](https://github.com/haohao-brian/HAKC/wiki/HAKC-API-rules)
 * [Why struct net_device can only use hakc_sign_pointer_with_color but not hakc_transfer_to_clique?](https://github.com/haohao-brian/HAKC/wiki/Why-struct-net_device-can-only-use-hakc_sign_pointer_with_color-but-not-hakc_transfer_to_clique%3F)
 
