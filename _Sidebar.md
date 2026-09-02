@@ -39,7 +39,7 @@ V, IPv4
 * [socket](https://github.com/haohao-brian/HAKC/wiki/socket)
 
 VI, IPv6
-* [TX call path from User Process to Net Device Detail (in udp and loopback case)(in ipv6)](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case)-in-ipv6)
+* [net_tx_action](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case)-in-ipv6)
 * [MLD and IGMP](https://github.com/haohao-brian/HAKC/wiki/MLD-and-IGMP)
 * [hoplimit](https://github.com/haohao-brian/HAKC/wiki/hoplimit)
 * [subsys_init and NAPI and ksoftirq](https://github.com/haohao-brian/HAKC/wiki/subsys_init-and-NAPI-and-ksoftirq)
