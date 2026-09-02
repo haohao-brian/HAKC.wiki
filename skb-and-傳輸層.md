@@ -6,4 +6,3 @@
 <br></br>
 第二件事情是修改skb中的 `TCP header`，根據實際情況把TCP header設置好。這裡要介紹一個小技巧，skb內部其實包含了網路網路協議中所有的header。在設置TCP header的時候，只是把pointer只巷skb合適的位置。後面離開傳輸層，進入網路層有需要設置IP header的時候，那時候再把指針挪一挪就好了。
 <br></br>
-<img width="900" height="712" alt="image" src="https://github.com/user-attachments/assets/747ebaad-c701-40e0-aa0f-fc320f743b0e" />
