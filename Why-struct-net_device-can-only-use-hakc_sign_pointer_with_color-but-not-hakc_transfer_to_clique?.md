@@ -2,7 +2,7 @@
 
 *圖10.14 is the object graph that IPv6 code walks. Every labelled arrow is one pointer hop: a `struct net_device` reaches its network namespace through `nd_net` (`dev_net(dev)`), a `struct net` reaches its per-protocol state (the `ipv4` box shown — for us the sibling `net->ipv6`) and its `loopback_dev`, and a socket reaches the same `struct net` through `skc_net`. Under HAKC, whenever RED-instrumented IPv6 code dereferences one of these arrows it must hold a pointer signed for the **RED** clique, or the `autia` faults (FEAT\_FPAC). **Commits 3 and 4 add exactly those re-signs**, at two kinds of place in this graph: commit 4 signs a **node** (`net_device`), commit 3 signs an **arrow** (`nd_net → struct net`).*
 
-## Why sign, not transfer (the principle)
+## Why PAC signing, no MTE coloring?
 
 A `struct net_device` is shared by the IPv6, IPv4, and generic (core) subsystems; it therefore cannot be MTE-recolored and claimed as the exclusive property of the IPv6 compartment. In HAKC, an object's clique membership is encoded as an MTE tag stored in the object's own memory, and `hakc_transfer_to_clique()` rewrites that tag to move the object into the caller's clique—an operation whose semantics are those of exclusive ownership transfer. A network device, however, has no single owner: it is referenced and dereferenced from many contexts outside IPv6. For instance, a `net_device` pointer is embedded in every `dst_entry` as `dst->dev`, through which the generic and IPv4 forwarding paths reach the device. Recoloring such an object would assert an ownership that contradicts its inherently shared nature, violating the one-owner-per-object assumption on which the clique model rests.
 
