@@ -1,6 +1,6 @@
 <img width="900" height="607" alt="image" src="https://github.com/user-attachments/assets/8ae61938-f4f6-4d01-b57f-a418734c6963" />
 
-*圖10.14 is the object graph that IPv6 code walks. Every labelled arrow is one pointer hop: a `struct net_device` reaches its network namespace through `nd_net` (`dev_net(dev)`), a `struct net` reaches its per-protocol state (the `ipv4` box shown — for us the sibling `net->ipv6`) and its `loopback_dev`, and a socket reaches the same `struct net` through `skc_net`. Under HAKC, whenever RED-instrumented IPv6 code dereferences one of these arrows it must hold a pointer signed for the **RED** clique, or the `autia` faults (FEAT\_FPAC). **Commits 3 and 4 add exactly those re-signs**, at two kinds of place in this graph: commit 4 signs a **node** (`net_device`), commit 3 signs an **arrow** (`nd_net → struct net`).*
+*圖10.14 is the object graph that IPv6 code walks. Every labelled arrow is one pointer hop: a `struct net_device` reaches its network namespace through `nd_net` (`dev_net(dev)`), a `struct net` reaches its per-protocol state (the `ipv4` box shown — for us the sibling `net->ipv6`) and its `loopback_dev`, and a socket reaches the same `struct net` through `skc_net`. Under HAKC, whenever RED-instrumented IPv6 code dereferences one of these arrows it must hold a pointer that authenticates under the **RED** clique, or the `autia` faults (FEAT\_FPAC). **Commits 3 and 4 add exactly those re-signs**, at two kinds of place in this graph: commit 4 signs a **node** (`net_device`), commit 3 signs an **arrow** (`nd_net → struct net`).*
 
 ## In net_device cases, why only PAC signing, no MTE coloring?
 
@@ -16,7 +16,11 @@ This treatment sits deliberately between two incorrect alternatives. `hakc_trans
 
 > `ipv6: re-sign raw net_device for the ipv6 clique` — commit [`e52af01fd`](https://github.com/haohao-brian/HAKC/commit/e52af01fd)
 
-This is the `struct net_device` box in 圖10.14. Whenever IPv6 code holds a raw or core-signed `net_device *` — a FIB nexthop's `fib_nh_dev`, a packet's `skb->dev`, or the namespace's `loopback_dev` — and then dereferences one of its fields (`dev->ip6_ptr`, `dev->addr_len`, `dev->name`, `dev->nd_net`), the pointer must first be re-signed for RED. Commit 4 introduces one macro that does this and threads it through those call sites:
+This is the `struct net_device` box in 圖10.14. Whenever IPv6 code holds a raw or core-signed `net_device *` — a FIB nexthop's `fib_nh_dev`, a packet's `skb->dev`, or the namespace's `loopback_dev` — and then dereferences one of its fields (`dev->ip6_ptr`, `dev->addr_len`, `dev->name`, `dev->nd_net`), the pointer must first be re-signed so RED-instrumented code can authenticate it.
+
+Note *how* it is signed — this is the whole point of `hakc_sign_pointer_with_color`. It does **not** stamp the pointer with a fixed RED color. It reads the device's **current color on the spot** — an `ldg`, via `get_hakc_address_color()` — and signs the pointer with *that* color, under the RED **clique** (`__claque_id`). The color stays the object's own (whatever core gave it); only the clique field becomes RED. RED-instrumented code can then authenticate the pointer because the RED clique's access mask covers that color (see the `HAKC_MODULE_CLAQUE(2, RED_CLIQUE, HAKC_MASK_COLOR(SILVER) | …)` declaration). "Signed for RED" is therefore shorthand for "signed under the RED clique with the object's own, on-the-spot color" — never "recolored to RED."
+
+Commit 4 introduces one macro that does this and threads it through those call sites:
 
 ```c
 /* route.c — Sign a raw core net_device for the ipv6 clique so an
@@ -74,7 +78,7 @@ The rule to remember: **one re-sign per arrow crossed.** Miss the second one and
 
 > `ipv6: re-sign dev_net(dev) for the ipv6 clique` — commit [`5c9e1b4c5`](https://github.com/haohao-brian/HAKC/commit/5c9e1b4c5)
 
-This is the arrow in 圖10.14 from the `net_device` box's `nd_net` field to the `struct net` box. `dev_net(dev)` is exactly `dev->nd_net`; the `struct net *` it returns is signed for the device's clique (or raw), **not** RED, so any following `net->ipv6.X` read (the sibling of the `ipv4` box in the diagram) would FPAC. Commit 3 defines one guarded macro — placed in `linux/hakc.h` so every IPv6 `.c` shares a single copy — that re-signs the returned namespace pointer:
+This is the arrow in 圖10.14 from the `net_device` box's `nd_net` field to the `struct net` box. `dev_net(dev)` is exactly `dev->nd_net`; the `struct net *` it returns carries the **device's** clique (or is raw) — not the RED clique — so any following `net->ipv6.X` read (the sibling of the `ipv4` box in the diagram) would FPAC. Commit 3 defines one guarded macro — placed in `linux/hakc.h` so every IPv6 `.c` shares a single copy — that re-signs the returned namespace pointer the same way as commit 4 (`hakc_sign_pointer_with_color`: the namespace's own color is `ldg`'d on the spot and kept; only the clique becomes RED):
 
 ```c
 /* linux/hakc.h — dev_net(dev) re-signed for the ipv6 (RED) clique.
@@ -109,8 +113,6 @@ The choice at any core-owned object follows directly from the principle above:
 | `hakc_sign_pointer_with_color()` | signs the pointer against the object's **existing** color; memory untouched | **core-owned shared objects IPv6 must reach but must not claim** — `net_device`, `struct net`, `inet6_dev` |
 | `HAKC_GET_SAFE_PTR()` (strip) | drops the tag to a canonical pointer, **no authentication** | handing a pointer out to core code that does not check |
 
-`net_device` and `struct net` both land in the middle row: shared, reached from many subsystems, so signed — never transferred.
-
-> ⚠️ **To reconcile with [`HAKC-Transfer-Manual`](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual):** that page's §2 (`dev_net`) still shows `dst->dev = hakc_transfer_to_clique(dst->dev, sizeof(struct net_device), …)` — i.e. it *transfers* a `net_device`, which this page and the shipped code (commits 3/4, both `_with_color`) argue is wrong for a shared object. The manual example transfers the **input** `dst->dev`, whereas commit 3 signs the **output** `struct net`; they are not the same operation, but the manual's use of `transfer_to_clique` on a `net_device` is inconsistent with the sign-don't-transfer rule stated here. **Open item — decide which the driver guidance should endorse and make the two pages agree.**
+`net_device` and `struct net` both land in the middle row: shared, reached from many subsystems, so signed — never transferred. Conversely, an object IPv6 genuinely allocates and owns — a freshly built `sk_buff`, an `inet6_dev`, an `ifa` — belongs in the top row and *is* transferred; the shipped `addrconf.c` init/notifier paths are full of those `hakc_transfer_to_clique()` calls.
 
 ---
