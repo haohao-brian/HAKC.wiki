@@ -114,8 +114,3 @@ The choice at any core-owned object follows directly from the principle above:
 > ⚠️ **To reconcile with [`HAKC-Transfer-Manual`](https://github.com/haohao-brian/HAKC/wiki/HAKC-Transfer-Manual):** that page's §2 (`dev_net`) still shows `dst->dev = hakc_transfer_to_clique(dst->dev, sizeof(struct net_device), …)` — i.e. it *transfers* a `net_device`, which this page and the shipped code (commits 3/4, both `_with_color`) argue is wrong for a shared object. The manual example transfers the **input** `dst->dev`, whereas commit 3 signs the **output** `struct net`; they are not the same operation, but the manual's use of `transfer_to_clique` on a `net_device` is inconsistent with the sign-don't-transfer rule stated here. **Open item — decide which the driver guidance should endorse and make the two pages agree.**
 
 ---
-
-## Verification status
-
-- **Verified (from the shipped diffs):** commits 3 and 4 both use `hakc_sign_pointer_with_color` (sign), never `hakc_transfer_to_clique`, for `net_device` / `struct net` / `inet6_dev`. The module builds and `insmod ipv6.ko` succeeds with these in place.
-- **Not yet exhaustively verified:** a per-call-site FPAC sweep on the live datapath (do_ptrauth == 0 for every one of these signings under real traffic) has not been run end-to-end; treat "authenticates instead of FPAC" as designed-and-boot-tested, not per-site hardware-proven.
