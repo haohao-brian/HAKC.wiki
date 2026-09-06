@@ -34,19 +34,19 @@ The same netlink stack is traversed in two opposite directions (see diagram):
 
 Two things connect the sides:
 
- - ① "change, then notify": after the doit handler writes the new state, it calls rtnl_notify to announce it.
- - ② self-triggered events: many changes come from the kernel itself with no user sendmsg at all — insmod ipv6.ko, link up/down, address change, DAD — and these fire rtnl_notify directly.
+ - ① doit handler and notify: after the doit handler writes the new state, it calls `rtnl_notify` to announce it.
+ - ② kernel self-triggered events and notify: many changes come from the kernel itself with no user sendmsg at all — `insmod ipv6.ko`, link up/down, address change, DAD — and these fire `rtnl_notify` directly.
 
 ## IV. rtnl_notify
 
-rtnl_notify is the kernel's "announce a change" function. Its main job is to multicast the change to every socket that subscribed to the matching RTNLGRP_* group (in practice, the userspace monitors above). It takes a group argument (e.g. RTNLGRP_IPV6_ROUTE), so it reaches only sockets in that group — not all netlink sockets — and only within the same network namespace.
+`rtnl_notify` is the kernel's "announce a change" function. Its main job is to multicast the change to every socket that subscribed to the matching `RTNLGRP_*` group (in practice, the userspace monitors above). It takes a group argument (e.g. `RTNLGRP_IPV6_ROUTE`), so it reaches only sockets in that group — not all netlink sockets — and only within the same network namespace.
 
-The actual dispatch lives in nlmsg_notify, which splits into two cases:
+The actual dispatch lives in `nlmsg_notify`, which splits into two cases:
 
 ① multicast — the main path: broadcast to the group's subscribers.
-② unicast back to the originator — only when report is true, i.e. report = nlmsg_report(nlh) returns the sender's NLM_F_ECHO flag. In that case ① uses exclude_portid to drop the originator from the broadcast, and ② unicasts one copy to it, so it never receives two.
+② unicast back to the originator — only when `report` is true, i.e. `report = nlmsg_report(nlh)` returns the sender's `NLM_F_ECHO` flag. In that case ① uses `exclude_portid` to drop the originator from the broadcast, and ② unicasts one copy to it, so it never receives two.
 
-Division of labour: rtnl_notify only reads report (the NLM_F_ECHO flag) from nlh and calls down; the generic primitive nlmsg_notify does the actual "multicast + optional unicast".
+Division of labour: `rtnl_notify` only reads report (the `NLM_F_ECHO` flag) from `nlh` and calls down; the generic primitive `nlmsg_notify` does the actual "multicast + optional unicast".
 
 ```c
 void rtnl_notify(...)
