@@ -27,7 +27,8 @@ That second job is why a process can act as a monitor: many net-related monitors
 
 The same netlink stack is traversed in two opposite directions (see diagram):
 
-<img width="900" height="514" alt="image" src="https://github.com/user-attachments/assets/5d93d768-552a-43ad-a6c8-b78f484df60d" />
+<img width="1120" height="640" alt="image" src="https://github.com/user-attachments/assets/f8a57678-617e-4956-92df-b32933784055" />
+
 
  - Left, ⬇ user → kernel — a request. sendmsg (ip route add) goes down through the layers: sock_sendmsg → netlink_sendmsg (socket layer) → netlink_unicast (netlink subsystem) → rtnetlink_rcv → rtnetlink_rcv_msg → doit handler (inet6_rtm_newroute), which writes FIB6 in the core kernel.
  - Right, ⬆ kernel → user — a notification. rtnl_notify goes up: nlmsg_notify → netlink_broadcast_filtered → sk_filter → recvmsg into every subscribed monitor.
