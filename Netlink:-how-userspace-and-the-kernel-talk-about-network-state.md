@@ -18,8 +18,8 @@ Sockets are not only for talking across machines; they are also the standard int
 
 On a netlink socket, bind() fills a struct sockaddr_nl and does two jobs (this is netlink-specific; on an AF_INET socket bind is just a local IP:port):
 
-1. nl_pid — the socket's own netlink address. Leave it 0 and the kernel assigns one (usually the PID). This is the identity the kernel unicasts replies/echoes back to, and the source of packets you send.
-2. nl_groups — the multicast groups to subscribe to. Setting a group bit means "also deliver to me any broadcast sent to this group."
+1. `nl_pid` — the socket's own netlink address. Leave it 0 and the kernel assigns one (usually the PID). This is the identity the kernel unicasts replies/echoes back to, and the source of packets you send.
+2. `nl_groups` — the multicast groups to subscribe to. Setting a group bit means "also deliver to me any broadcast sent to this group."
 
 That second job is why a process can act as a monitor: many net-related monitors run in the background of a typical OS (ip monitor, NetworkManager, systemd-networkd, routing daemons such as FRR/BIRD). Each is just a netlink socket that binds to some RTNLGRP_* groups and blocks in recvmsg waiting for the kernel to broadcast changes.
 
