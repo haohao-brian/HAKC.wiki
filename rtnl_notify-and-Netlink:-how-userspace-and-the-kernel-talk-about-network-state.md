@@ -1,3 +1,7 @@
+
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/d0f8e030-7198-4d1e-a7fe-bf7aba753856" />
+
+
 ## I, Background: address types and our experiment
 
 An IP address falls into one of four kinds: **unicast**, **anycast**, **multicast**, **broadcast**. IPv4 supports all four; IPv6 supports only the first three — there is no broadcast in IPv6. IPv6 replaces broadcast with multicast: the sender picks unicast vs. multicast purely by the destination address it writes into the packet (e.g. `ff02::1` means "all nodes on this link").
@@ -27,7 +31,7 @@ That second job is why a process can act as a monitor: many net-related monitors
 
 The same netlink stack is traversed in two opposite directions (see diagram):
 
-<img width="900" height="514" alt="image" src="https://github.com/user-attachments/assets/97e99baf-8136-49cd-83cc-cbfb800ddd0a" />
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/5fa5569d-502f-4b45-974f-57566ff3df4d" />
 
  - Left, ⬇ user → kernel — a request. sendmsg (ip route add) goes down through the layers: sock_sendmsg → netlink_sendmsg (socket layer) → netlink_unicast (netlink subsystem) → rtnetlink_rcv → rtnetlink_rcv_msg → doit handler (inet6_rtm_newroute), which writes FIB6 in the core kernel.
  - Right, ⬆ kernel → user — a notification. rtnl_notify goes up: nlmsg_notify → netlink_broadcast_filtered → sk_filter → recvmsg into every subscribed monitor.
@@ -37,7 +41,13 @@ Two things connect the sides:
  - ① doit handler and notify: after the doit handler writes the new state, it calls `rtnl_notify` to announce it.
  - ② kernel self-triggered events and notify: many changes come from the kernel itself with no user sendmsg at all — `insmod ipv6.ko`, link up/down, address change, DAD — and these fire `rtnl_notify` directly.
 
-## IV. rtnl_notify
+## IV. rtnetlink 子系統
+
+link = rtnl_get_link(family, type);   // 動作①：查表，拿到那一格 struct rtnl_link
+doit = link->doit;                    // 動作②：取出這格的函式指標
+err  = doit(skb, nlh, extack);        // 動作③：呼叫它  ← 你漏掉的是這個「呼叫」
+
+## V. rtnl_notify
 
 `rtnl_notify` is the kernel's "announce a change" function. Its main job is to multicast the change to every socket that subscribed to the matching `RTNLGRP_*` group (in practice, the userspace monitors above). It takes a group argument (e.g. `RTNLGRP_IPV6_ROUTE`), so it reaches only sockets in that group — not all netlink sockets — and only within the same network namespace.
 
