@@ -1,7 +1,4 @@
 
-<img width="100%" alt="image" src="https://github.com/user-attachments/assets/d0f8e030-7198-4d1e-a7fe-bf7aba753856" />
-
-
 ## I, Background: address types and our experiment
 
 An IP address falls into one of four kinds: **unicast**, **anycast**, **multicast**, **broadcast**. IPv4 supports all four; IPv6 supports only the first three — there is no broadcast in IPv6. IPv6 replaces broadcast with multicast: the sender picks unicast vs. multicast purely by the destination address it writes into the packet (e.g. `ff02::1` means "all nodes on this link").
@@ -31,7 +28,9 @@ That second job is why a process can act as a monitor: many net-related monitors
 
 The same netlink stack is traversed in two opposite directions (see diagram):
 
-<img width="100%" alt="image" src="https://github.com/user-attachments/assets/5fa5569d-502f-4b45-974f-57566ff3df4d" />
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/a8fe9b15-8a5b-4488-8812-04c0af8bc747" />
+
+
 
  - Left, ⬇ user → kernel — a request. sendmsg (ip route add) goes down through the layers: sock_sendmsg → netlink_sendmsg (socket layer) → netlink_unicast (netlink subsystem) → rtnetlink_rcv → rtnetlink_rcv_msg → doit handler (inet6_rtm_newroute), which writes FIB6 in the core kernel.
  - Right, ⬆ kernel → user — a notification. rtnl_notify goes up: nlmsg_notify → netlink_broadcast_filtered → sk_filter → recvmsg into every subscribed monitor.
