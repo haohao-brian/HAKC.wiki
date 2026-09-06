@@ -27,7 +27,7 @@ IV, Compartmentalization Reference
 
 V, IPv4
 
-* [Netlink: how userspace and the kernel talk about network state](https://github.com/haohao-brian/HAKC/wiki/Netlink:-how-userspace-and-the-kernel-talk-about-network-state)
+* [rtnl_notify and Netlink: how userspace and the kernel talk about network state](https://github.com/haohao-brian/HAKC/wiki/rtnl_notify-and-Netlink:-how-userspace-and-the-kernel-talk-about-network-state)
 * [net_tx_action](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case))
 * [網卡啟動準備](https://github.com/haohao-brian/HAKC/wiki/%E7%B6%B2%E5%8D%A1%E5%95%9F%E5%8B%95%E6%BA%96%E5%82%99)
 * [網路包發送過程總覽](https://github.com/haohao-brian/HAKC/wiki/%E7%B6%B2%E8%B7%AF%E5%8C%85%E7%99%BC%E9%80%81%E9%81%8E%E7%A8%8B%E7%B8%BD%E8%A6%BD)
