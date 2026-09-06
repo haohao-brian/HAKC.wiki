@@ -12,49 +12,32 @@ IPv6 沒有 broadcast,它的「廣播」角色由 multicast 取代，使用者�
 
 linux kernel 的函數 `rtnl_notify` 的主要目標,是把「狀態變更」用 netlink multicast 廣播給「訂閱了對應 RTNLGRP_* 群組」的所有 socket(實務上就是 user-space 訂閱者)。 `rtnl_notify` 帶一個 group 參數(例如 RTNLGRP_IPV6_ROUTE),只發給訂那個群組的 socket,不是所有 netlink socket。
 
+rtnl_notify 和 nlmsg_notify 會分兩種情況：
+
+① multicast:主目標,廣播給群組訂閱者。
+② unicast 回發起者:只有 report 為真時才發(report = nlmsg_report(nlh),也就是發起者在請求裡設了 NLM_F_ECHO)。而且此時 ① 會用 exclude_portid 把發起者從廣播中排除,避免他收到兩份。
 
 ```c
-void rtnl_notify(struct sk_buff *skb, struct net *net, u32 pid, u32 group, struct nlmsghdr *nlh, gfp_t flags)
+void rtnl_notify(...)
 {
-        struct sock *rtnl = net->rtnl;
-        int report = 0;
-
+        ...
         if (nlh)
                 report = nlmsg_report(nlh);
-
         nlmsg_notify(rtnl, skb, pid, group, report, flags);
 }
 EXPORT_SYMBOL(rtnl_notify);
 
 
-int nlmsg_notify(struct sock *sk, struct sk_buff *skb, u32 portid, unsigned int group, int report, gfp_t flags)
+int nlmsg_notify(...)
 {
-        int err = 0;
-
+        ...
         if (group) {
-                int exclude_portid = 0;
-
-                if (report) {
-                        refcount_inc(&skb->users);
-                        exclude_portid = portid;
-                }
-
-                /* errors reported via destination sk->sk_err,
- but propagate
-                 * delivery errors if NETLINK_BROADCAST_ERROR
-flag is set */
-                err = nlmsg_multicast(sk, skb, exclude_portid,
- group, flags);
+                err = nlmsg_multicast(sk, skb, exclude_portid, group, flags);
         }
-
+        ...
         if (report) {
-                int err2;
-
                 err2 = nlmsg_unicast(sk, skb, portid);
-                if (!err || err == -ESRCH)
-                        err = err2;
         }
-
         return err;
 }
 EXPORT_SYMBOL(nlmsg_notify);
