@@ -28,7 +28,7 @@ That second job is why a process can act as a monitor: many net-related monitors
 
 The same netlink stack is traversed in two opposite directions (see diagram):
 
-<img width="150%" alt="image" src="https://github.com/user-attachments/assets/0568987a-d313-445e-867f-9877f3b9ffa1" />
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/032180e2-7259-4be0-91e7-759c380e936f" />
 
 
  - Left, ⬇ user → kernel — a request. sendmsg (ip route add) goes down through the layers: sock_sendmsg → netlink_sendmsg (socket layer) → netlink_unicast (netlink subsystem) → rtnetlink_rcv → rtnetlink_rcv_msg → doit handler (inet6_rtm_newroute), which writes FIB6 in the core kernel.
