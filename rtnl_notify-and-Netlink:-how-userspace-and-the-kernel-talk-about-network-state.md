@@ -80,9 +80,3 @@ int nlmsg_notify(...)
 }
 EXPORT_SYMBOL(nlmsg_notify);
 ```
-
-## VI. rtnl_notify
-
-`rtnl_notify` is the kernel's "announce a change" function. Its main job is to multicast the change to every socket that subscribed to the matching `RTNLGRP_*` group (in practice, the userspace monitors above). It takes a group argument (e.g. `RTNLGRP_IPV6_ROUTE`), so it reaches only sockets in that group — not all netlink sockets — and only within the same network namespace.
-
-The actual dispatch lives in `nlmsg_notify`, which splits into two cases:
