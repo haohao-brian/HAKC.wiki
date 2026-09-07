@@ -1,7 +1,5 @@
 [Home](https://github.com/haohao-brian/HAKC/wiki)
 
-[blice](https://github.com/haohao-brian/HAKC/wiki/blice)
-
 I, HAKC Manual
 * [percpu](https://github.com/haohao-brian/HAKC/wiki/percpu)
 * [Why Global Variables do not need to be PAC MTE protected?](https://github.com/haohao-brian/HAKC/wiki/Why-Global-Variables-do-not-need-to-be-PAC-MTE-protected%3F)
