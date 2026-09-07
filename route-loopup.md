@@ -62,33 +62,3 @@ static inline bool ip6_ignore_linkdown(const struct net_device *dev)
 
 
 <br></br>
-```mermaid
-flowchart TB
-  subgraph U["使用者行程"]
-    A["sendto(::1)"] --> B["inet6_sendmsg"] --> C["udpv6_sendmsg<br/>建 flowi6"]
-  end
-  subgraph P1["階段① 路由查找（挑路）"]
-    C --> D["ip6_sk_dst_lookup_flow"] --> E["ip6_route_output"] --> F["fib6_table_lookup"] --> G["__find_rr_leaf"] --> H["find_match"]
-    H -.->|"讀 raw nexthop dev（非RED 指標）"| X1["hakc_ip6_ignore_linkdown<br/>【SIGN dev + idev】"]
-  end
-  subgraph BUILD["建 skb"]
-    H --> I["ip6_make_skb → __ip6_make_skb"]
-    I -.->|"繞開 flow-hash（core siphash）"| X2["auto_flowlabels=0<br/>【scope 妥協】"]
-  end
-  subgraph P2["階段② 輸出 + 鄰居解析"]
-    I --> J["ip6_send_skb → ip6_output → ip6_finish_output2"]
-    J --> K["__neigh_create → ndisc_constructor"]
-    K -.->|"讀 PMCPass 簽的 nd_tbl"| X3["nd_tbl / ndisc_constructor<br/>【必留・不可拿】"]
-    K --> L["neigh_output"]
-  end
-  subgraph LB["loopback 折返（非實體 NIC・無 arp/NS）"]
-    L --> M["loopback_xmit"] --> N["netif_rx"]
-  end
-  subgraph RX["接收堆疊"]
-    N --> O["ipv6_rcv"] --> Pp["ip6_input"]
-    Pp -.->|"net 重簽；NF_HOOK 真機邊界"| X4["hakc_dev_net<br/>【SIGN net】"]
-    Pp --> Q["__udp6_lib_rcv"] --> R["socket 投遞"] --> S["recvfrom(::1)"]
-  end
-  classDef fix fill:#fde3ef,stroke:#c0398a,color:#111;
-  class X1,X2,X3,X4 fix;
-```
