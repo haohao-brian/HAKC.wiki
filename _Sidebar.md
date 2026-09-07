@@ -25,7 +25,6 @@ V, IPv4
 * [net_tx_action](https://github.com/haohao-brian/HAKC/wiki/TX-call-path-from-User-Process-to-Net-Device-Detail-(in-udp-and-loopback-case))
 * [網路包發送過程總覽](https://github.com/haohao-brian/HAKC/wiki/%E7%B6%B2%E8%B7%AF%E5%8C%85%E7%99%BC%E9%80%81%E9%81%8E%E7%A8%8B%E7%B8%BD%E8%A6%BD)
 * [ipv4 arp](https://github.com/haohao-brian/HAKC/wiki/ipv4-arp)
-* [route lookup](https://github.com/haohao-brian/HAKC/wiki/route-loopup)
 * [ipv4協議棧](https://github.com/haohao-brian/HAKC/wiki/%E5%8D%94%E8%AD%B0%E6%A3%A7)
 * [skb & 傳輸層](https://github.com/haohao-brian/HAKC/wiki/skb-and-%E5%82%B3%E8%BC%B8%E5%B1%A4)
 * [ipv4 neighbour subsystem](https://github.com/haohao-brian/HAKC/wiki/ipv4-neighbour-subsystem)
@@ -41,8 +40,11 @@ VI, IPv6
 * [MIB and udp and udplite](https://github.com/haohao-brian/HAKC/wiki/MIB-and-udp-and-udplite)
 * [icmpv6_sk_init](https://github.com/haohao-brian/HAKC/wiki/icmpv6_sk_init)
 
-VII, LLVM Pass
+VII, IPv4/IPv6 Route
+* [route lookup](https://github.com/haohao-brian/HAKC/wiki/route-loopup)
+
+VIII, LLVM Pass
 * [LLVM Pass](https://github.com/haohao-brian/HAKC/wiki/LLVM-Pass)
 
-VIII, Reference
+IX, Reference
 * [dhclient -v](https://github.com/haohao-brian/HAKC/wiki/what-is-%60dhclient-%E2%80%90v%60%3F)
