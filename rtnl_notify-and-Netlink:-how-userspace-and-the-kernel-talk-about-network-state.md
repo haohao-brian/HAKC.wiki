@@ -39,11 +39,9 @@ Two things connect the sides:
  - ① doit handler and notify: after the doit handler writes the new state, it calls `rtnl_notify` to announce it.
  - ② kernel self-triggered events and notify: many changes come from the kernel itself with no user sendmsg at all — `insmod ipv6.ko`, link up/down, address change, DAD — and these fire `rtnl_notify` directly.
 
-## IV. rtnetlink 子系統
+## IV. rtnetlink 子系統 and netlink 子系統
 
-link = rtnl_get_link(family, type);   // 動作①：查表，拿到那一格 struct rtnl_link
-doit = link->doit;                    // 動作②：取出這格的函式指標
-err  = doit(skb, nlh, extack);        // 動作③：呼叫它  ← 你漏掉的是這個「呼叫」
+net/core/rtnetlink.c and net/netlink/af_netlink.c are not HAKC-protected: they carry no HAKC_MODULE_CLAQUE declaration, so PMCPass (which is loaded for every TU but instruments only claque-marked ones) leaves them untouched. The single HAKC token in af_netlink.c (HAKC_GET_SAFE_PTR(net) in __netlink_lookup) is a plain bit-masking strip, not instrumentation — evidence that pointers crossing out of the compartment must be canonicalized before uninstrumented code consumes them, which is precisely what hakc_skb_to_core does for the notification skb. 
 
 ## V. rtnl_notify
 
