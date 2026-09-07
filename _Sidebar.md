@@ -14,8 +14,6 @@ II, ApacheBench Test
 * [test GRO is on or off of a net driver](https://github.com/haohao-brian/HAKC/wiki/test-GRO-is-on-or-off-of-a-net-driver)
 * [Ampereone Experiments](https://github.com/haohao-brian/HAKC/wiki/Ampere%E2%80%901a-Experiments)
 * [Raspberry Pi Setup](https://github.com/haohao-brian/HAKC/wiki/Raspberry-Pi-Setup)
-* [Ping Google for haohao‐brian](https://github.com/haohao-brian/HAKC/wiki/Ping-Google-for-haohao%E2%80%90brian)
-* [Ping Google Setup for Outsider](https://github.com/haohao-brian/HAKC/wiki/Ping-Google-Setup-for-Outsider)
 * [Python Server Setup and HOST curl](https://github.com/haohao-brian/HAKC/wiki/Python-Server-Setup-and-HOST-curl)
 
 III, HAKC's Threat Model
