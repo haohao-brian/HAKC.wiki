@@ -253,56 +253,122 @@ running QEMU with `accel=kvm`.
 > "known broken". An MTE-capable ARM64 host is currently required. If someone gets TCG
 > to boot this kernel, please update this page.
 
-### 1. Build the kernel from a clean clone
+### 1. Prerequisites
+
+Per `PMC-Pass/README.md`:
+
+* binutils 2.33.1 or newer
+* `aarch64-linux-gnu-gcc` (the cross toolchain; its `as` is what assembles the MTE
+  instructions — see the `LLVM_IAS` warning below)
+* **LLVM 11**, including `clang`, `lld`, `llvm-ar`, `llvm-objcopy`, `llvm-as`
+
+**Getting LLVM 11 is the first real obstacle.** `libPMCPass.so` is an LLVM-11 plugin and
+will not load into any other version, so LLVM 11 is mandatory, not a preference.
+
+* Upstream developed on Ubuntu 20.10, where `apt install llvm-11 clang-11 lld-11` gives
+  you `/usr/lib/llvm-11`. On distributions that still package it, this is by far the
+  easiest route.
+* On newer distributions LLVM 11 is no longer packaged. The apt.llvm.org builds link
+  against `libtinfo.so.5`, which recent releases (e.g. Ubuntu 24.04 "noble") no longer
+  ship; installing the `libtinfo5` package from an older release (e.g. jammy) fixes it.
+  Symlinking `libtinfo.so.6` to `.so.5` does **not** work.
+* Otherwise build it from source. The setup this report was produced on uses a
+  self-built `clang version 11.0.0` (llvm-project commit `176249bd6732`) installed under
+  a private prefix.
+
+Whichever route you take, note the LLVM top-level directory (the one containing `bin/`
+and `lib/`); it is referred to as `$LLVM_DIR` below.
+
+### 2. Build the LLVM pass
 
 ```bash
 git clone https://github.com/mit-ll/HAKC.git
-cd HAKC
+cd HAKC/PMC-Pass
+mkdir build && cd build
+cmake -DLT_LLVM_INSTALL_DIR=$LLVM_DIR -DPMC_LLVM_VERSION=11.0.0 ..
+cmake --build .
 ```
 
-Build `libPMCPass.so` first, following `PMC-Pass/README.md`. Then:
+This produces `PMC-Pass/build/lib/libPMCPass.so`.
+
+### 3. Configure and build the kernel
 
 ```bash
-cd MTE-kernel
-ln -sf $PWD/../build/lib/libPMCPass.so scripts/pac-mte/libPMCPass.so
+cd ../../MTE-kernel
+mkdir -p scripts/pac-mte
+ln -sf "$(realpath ../PMC-Pass/build/lib/libPMCPass.so)" scripts/pac-mte/
 
-LL=/path/to/llvm-11/bin      # LLVM 11 is required: libPMCPass.so is an LLVM-11 plugin
-TC="CC=$LL/clang LD=$LL/ld.lld AR=$LL/llvm-ar NM=$LL/llvm-nm \
-    OBJCOPY=$LL/llvm-objcopy OBJDUMP=$LL/llvm-objdump \
-    READELF=$LL/llvm-readelf STRIP=$LL/llvm-strip \
-    HOSTCC=$LL/clang HOSTCXX=$LL/clang++"
-M="make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 $TC"
+export BUILD_TYPE=pmc-build
+mkdir -p $BUILD_TYPE
+cp ../packet-filtering/nftables_kernel_config_mte $BUILD_TYPE/.config
+
+export PATH="$LLVM_DIR/bin:$PATH"      # so plain `clang` is version 11
+M="make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 CC=clang HOSTCC=clang O=$BUILD_TYPE"
 
 $M olddefconfig
-grep -q '^CONFIG_PAC_MTE_COMPART=y' .config || echo 'FATAL: HAKC config was dropped'
-$M LOCALVERSION=hakc-repro -j"$(nproc)" Image
+$M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
 ```
 
-**Do not add `LLVM_IAS=1`.** clang-11's integrated assembler does not accept the MTE
-`stgm`/`ldgm` instructions, so the `ARM64_AS_HAS_MTE` `as-instr` probe fails, which
-silently drops `ARM64_MTE` and the entire `PAC_MTE_COMPART` subtree from `.config`. The
-result builds and boots fine — because it is not a HAKC kernel at all. Always use
-`CROSS_COMPILE=aarch64-linux-gnu-` so GNU `as` handles those instructions, and always
-check the `grep` above.
+`arch/arm64/Makefile` adds `-Xclang -load -Xclang libPMCPass.so` and
+`-Wa,-march=armv8.5-a+memtag` on its own when `CONFIG_PAC_MTE_COMPART=y`. Do **not** pass
+those through `KCFLAGS`.
 
-Confirm the built object really carries the tagged prot:
+#### Check the configuration before you trust the build
 
 ```bash
-aarch64-linux-gnu-objdump -d --no-show-raw-insn arch/arm64/kernel/acpi.o \
+grep -E '^CONFIG_(PAC_MTE_COMPART|ARM64_MTE|ACPI|EFI|BLK_DEV_INITRD|ACPI_TABLE_UPGRADE)=y' \
+     $BUILD_TYPE/.config
+```
+
+You need all of these:
+
+| Option | Why |
+|---|---|
+| `CONFIG_PAC_MTE_COMPART=y` | makes `PAGE_KERNEL` tagged — this *is* the bug |
+| `CONFIG_ARM64_MTE=y` | `system_supports_mte()` must be true at runtime |
+| `CONFIG_ACPI=y`, `CONFIG_EFI=y` | `acpi_os_ioremap()` needs the EFI memory map |
+| `CONFIG_BLK_DEV_INITRD=y` + `CONFIG_ACPI_TABLE_UPGRADE=y` | only for the QEMU reproduction (step 4b) |
+
+`CONFIG_ACPI_TABLE_UPGRADE` is `default y` but is **absent** from the shipped
+`nftables_kernel_config_mte`, so it only appears after `olddefconfig`. If you skip
+`olddefconfig` the QEMU reproduction will silently fail to inject the table.
+
+`CONFIG_ARM64_PTR_AUTH` is *not* set in the shipped config, and is not needed: this bug
+has nothing to do with pointer authentication.
+
+#### Do not add `LLVM_IAS=1`
+
+clang-11's integrated assembler does not accept the MTE `stgm`/`ldgm` instructions, so the
+`ARM64_AS_HAS_MTE` `as-instr` probe fails. That silently drops `ARM64_MTE` and the entire
+`PAC_MTE_COMPART` subtree from `.config` (they are `default y`, but their `depends on`
+chain is broken). The result compiles and boots perfectly — because it is not a HAKC
+kernel at all, and the bug will appear to be unreproducible.
+
+Symptoms of this failure mode: `grep PAC_MTE_COMPART .config` comes back empty, and
+`tr ' ' '\n' < $BUILD_TYPE/arch/arm64/kernel/.acpi.o.cmd | grep march` shows
+`-Wa,-march=armv8.4-a` instead of `armv8.5-a+memtag`.
+
+Keep `CROSS_COMPILE=aarch64-linux-gnu-` so GNU `as` assembles those instructions, and
+always run the config check above.
+
+### Confirm the built object really carries the tagged prot
+
+```bash
+aarch64-linux-gnu-objdump -d --no-show-raw-insn $BUILD_TYPE/arch/arm64/kernel/acpi.o \
   | sed -n '/<__acpi_get_mem_attribute>:/,/ret/p'
 ```
 
 The `EFI_MEMORY_WB` branch (reached via `tbnz w0, #3`) must contain `orr xN, xM, #0x4`,
 i.e. `PTE_ATTRINDX(1)`. In a fixed build that instruction is absent.
 
-### 2a. Reproduce on bare metal
+### 4a. Reproduce on bare metal
 
 If the platform firmware performs a `SystemMemory` operation-region read during ACPI
 namespace load — check with `iasl -d /sys/firmware/acpi/tables/DSDT` and
 `grep -E 'OperationRegion.*SystemMemory'` — simply booting the kernel panics. This is what
 happened on AmpereOne.
 
-### 2b. Reproduce in QEMU
+### 4b. Reproduce in QEMU
 
 QEMU's BOCHS DSDT contains no such early operation region, so a stock QEMU boot will
 **not** reproduce the bug. Inject an equivalent table.
