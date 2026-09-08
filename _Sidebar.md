@@ -35,7 +35,7 @@ V, IPv4
 VI, IPv6
 * [Unicast and Multicast](https://github.com/haohao-brian/HAKC/wiki/Unicast-and-Multicast)
 * [hoplimit](https://github.com/haohao-brian/HAKC/wiki/hoplimit)
-* [ipv4_rcv and ipv6_rcv](https://github.com/haohao-brian/HAKC/wiki/ipv4_rcv-and-ipv6_rcv)
+* [ip_rcv and ipv6_rcv](https://github.com/haohao-brian/HAKC/wiki/ip_rcv-and-ipv6_rcv)
 * [MIB and udp and udplite](https://github.com/haohao-brian/HAKC/wiki/MIB-and-udp-and-udplite)
 * [icmpv6_sk_init](https://github.com/haohao-brian/HAKC/wiki/icmpv6_sk_init)
 
