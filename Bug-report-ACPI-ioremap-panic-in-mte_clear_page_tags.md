@@ -427,21 +427,52 @@ cat acpi_tables.cpio original-initrd.img > initrd-mterepro.img   # uncompressed 
 
 **Step 4 — boot.**
 
+Save this as `run-repro.sh`:
+
 ```bash
+#!/bin/bash
+# Reproduce the ACPI ioremap MTE panic. Usage: run-repro.sh [-k <Image>]
+KERNEL=./pmc-build/arch/arm64/boot/Image
+[ "$1" = "-k" ] && KERNEL="$2"
+
 qemu-system-aarch64 -nographic \
   -machine virt,acpi=on,mte=on,gic-version=3,accel=kvm \
   -cpu max,pauth=on -smp 4 -m 2048 \
-  -kernel arch/arm64/boot/Image \
-  -initrd initrd-mterepro.img \
+  -kernel "$KERNEL" \
+  -initrd ./initrd-mterepro.img \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd \
-  -drive if=pflash,format=raw,file=my-vars.fd \
-  -drive if=none,file=rootfs.img,id=vda,format=raw -device virtio-blk-pci,drive=vda \
-  -append "console=ttyAMA0 root=/dev/vda rw nokaslr earlycon=pl011,0x09000000"
+  -drive if=pflash,format=raw,file=./my-vars.fd \
+  -drive if=none,file=./disk.img,id=vda,format=raw -device virtio-blk-pci,drive=vda \
+  -display none -serial mon:stdio \
+  -append "console=ttyAMA0 root=/dev/vda2 rw rootwait nokaslr earlycon=pl011,0x09000000"
 ```
 
-A UEFI firmware (AAVMF/EDK II) is required: `acpi_os_ioremap()` starts with
-`WARN_ON_ONCE(!efi_enabled(EFI_MEMMAP))` and consults the EFI memory map, which only exists
-when the guest boots via UEFI.
+```bash
+bash run-repro.sh                                 # panics
+bash run-repro.sh -k /path/to/fixed/Image         # boots normally
+```
+
+**A UEFI firmware is mandatory here, and this is where the setup differs from upstream.**
+`rpi-setup/README.md` boots QEMU as `-M virt,mte=on` with no pflash, which is the
+device-tree path: `efi_enabled(EFI_MEMMAP)` is false, `acpi_os_ioremap()` returns NULL at
+its first line, and the bug can never trigger. ACPI tables and the EFI memory map both come
+from the firmware, so `acpi=on` plus AAVMF/EDK II is required.
+
+#### Files you have to supply
+
+The wiki gives you `mterepro.asl` in full; everything else you build or install yourself.
+
+| File | Where it comes from |
+|---|---|
+| `Image` | step 3 above. Build it twice — once unmodified (panics) and once with the fix (control) — and keep both. |
+| `disk.img` | follow **`rpi-setup/README.md` -> "Emulate with QEMU"** upstream: download the Debian raspi image, `dd` it into a 10 GB `disk.img`. Root is `/dev/vda2` for that image. |
+| `original-initrd.img` | the `initrd.img-5.10.*` copied out of that image's boot partition, per the same upstream section. This is the file you prepend the cpio to in step 3. |
+| `AAVMF_CODE.no-secboot.fd` | Debian/Ubuntu package `qemu-efi-aarch64`, installed to `/usr/share/AAVMF/`. |
+| `my-vars.fd` | writable UEFI variable store: `cp /usr/share/AAVMF/AAVMF_VARS.fd ./my-vars.fd`. It pairs with the read-only `AAVMF_CODE` pflash; the firmware will not start without it. |
+| `iasl` | Debian/Ubuntu package `acpica-tools`. |
+
+Any aarch64 rootfs will do — the panic happens in an initcall, long before userspace — so
+substitute your own image if you already have one; only `root=` and the kernel path change.
 
 Confirm the table was installed, then expect the panic:
 
