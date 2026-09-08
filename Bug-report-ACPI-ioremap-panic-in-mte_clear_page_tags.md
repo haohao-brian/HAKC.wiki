@@ -193,6 +193,7 @@ Decoding `x4 = 0x0068000000000707`: `PTE_ATTRINDX` is bits [4:2], so `(0x707 >> 
 
 ---
 
+<a name="the-fix"></a>
 ## The fix
 
 ```diff
@@ -357,63 +358,34 @@ All of these must be present:
 `CONFIG_ARM64_PTR_AUTH` is *not* set in the shipped config and is not needed: this bug has
 nothing to do with pointer authentication.
 
-### Step 4 — Build both kernels
+### Step 4 — Build the kernel
 
-Build the unmodified tree first — that is the one that panics:
+Build the tree exactly as cloned. No patch, no modification: upstream as-is is what
+panics.
 
 ```bash
 $M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
-cp $BUILD_TYPE/arch/arm64/boot/Image ../Image.BROKEN
 ```
 
-Then apply the fix and build again — that is the control:
+The kernel image is at `$BUILD_TYPE/arch/arm64/boot/Image`.
 
-```bash
-cd ..                       # HAKC repo root
-git apply <<'EOF'
---- a/MTE-kernel/arch/arm64/kernel/acpi.c
-+++ b/MTE-kernel/arch/arm64/kernel/acpi.c
-@@ -285,7 +285,7 @@ pgprot_t __acpi_get_mem_attribute(phys_addr_t addr)
- 
- 	attr = efi_mem_attributes(addr);
- 	if (attr & EFI_MEMORY_WB)
--		return PAGE_KERNEL;
-+		return __pgprot(PROT_NORMAL);
- 	if (attr & EFI_MEMORY_WT)
- 		return __pgprot(PROT_NORMAL_WT);
- 	if (attr & EFI_MEMORY_WC)
-@@ -371,7 +371,7 @@ void __iomem *acpi_os_ioremap(acpi_physical_address phys, acpi_size size)
- 
- 		default:
- 			if (region->attribute & EFI_MEMORY_WB)
--				prot = PAGE_KERNEL;
-+				prot = __pgprot(PROT_NORMAL);
- 			else if (region->attribute & EFI_MEMORY_WT)
- 				prot = __pgprot(PROT_NORMAL_WT);
- 			else if (region->attribute & EFI_MEMORY_WC)
-EOF
-cd MTE-kernel
-$M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
-cp $BUILD_TYPE/arch/arm64/boot/Image ../Image.FIXED
-git -C .. checkout MTE-kernel/arch/arm64/kernel/acpi.c    # back to pristine
-```
-
-**Check — the two images must differ in exactly one instruction.** Disassemble
-`__acpi_get_mem_attribute` and look at the `EFI_MEMORY_WB` branch, which is the one
-reached by `tbnz w0, #3`:
+**Check — the build really is a HAKC build.** This guard matters: the most common way for
+this reproduction to fail is a build that silently lost `CONFIG_PAC_MTE_COMPART` and is
+therefore an ordinary kernel. Disassemble `__acpi_get_mem_attribute` and look at the
+`EFI_MEMORY_WB` branch, the one reached by `tbnz w0, #3`:
 
 ```bash
 aarch64-linux-gnu-objdump -d --no-show-raw-insn $BUILD_TYPE/arch/arm64/kernel/acpi.o \
   | sed -n '/<__acpi_get_mem_attribute>:/,/ret/p'
 ```
 
-| Build | WB branch contains | Meaning |
-|---|---|---|
-| `Image.BROKEN` | `orr xN, xM, #0x4` -> constant `0x...707` | `PTE_ATTRINDX(1)` = `MT_NORMAL_TAGGED` |
-| `Image.FIXED` | that instruction absent -> constant `0x...703` | `PTE_ATTRINDX(0)` = `MT_NORMAL` |
+That branch must build its return value with `orr xN, xM, #0x4`, giving the constant
+`0x0068000000000707`. `PTE_ATTRINDX` is bits [4:2], so `(0x707 >> 2) & 7 == 1` ==
+`MT_NORMAL_TAGGED` — the tagged memory type that causes the fault, and the same value you
+will see in `x4` when it panics.
 
-If `Image.BROKEN` does not show `orr ... #0x4`, your build lost `CONFIG_PAC_MTE_COMPART` —
-go back to [Build pitfalls](#build-pitfalls).
+If that instruction is absent, your build lost `CONFIG_PAC_MTE_COMPART` — go back to
+[Build pitfalls](#build-pitfalls).
 
 ### Step 5 — Prepare a guest disk and initrd
 
@@ -462,7 +434,7 @@ cleanly at this point) and `efi=debug` appended, then read the map:
 qemu-system-aarch64 -nographic \
   -machine virt,acpi=on,mte=on,gic-version=3,accel=kvm \
   -cpu max,pauth=on -smp 4 -m 2048 \
-  -kernel ../Image.BROKEN -initrd ./original-initrd.img \
+  -kernel ../MTE-kernel/$BUILD_TYPE/arch/arm64/boot/Image -initrd ./original-initrd.img \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd \
   -drive if=pflash,format=raw,file=./my-vars.fd \
   -drive if=none,file=./disk.img,id=vda,format=raw -device virtio-blk-pci,drive=vda \
@@ -528,7 +500,7 @@ Save as `run-repro.sh` next to `disk.img`:
 ```bash
 #!/bin/bash
 # Reproduce the ACPI ioremap MTE panic. Usage: run-repro.sh [-k <Image>]
-KERNEL=../Image.BROKEN
+KERNEL=../MTE-kernel/pmc-build/arch/arm64/boot/Image
 [ "$1" = "-k" ] && KERNEL="$2"
 
 qemu-system-aarch64 -nographic \
@@ -544,8 +516,8 @@ qemu-system-aarch64 -nographic \
 ```
 
 ```bash
-bash run-repro.sh                       # panics
-bash run-repro.sh -k ../Image.FIXED     # boots to a login prompt
+bash run-repro.sh                    # panics
+bash run-repro.sh -k <other Image>   # -k lets you point at another build, e.g. a patched one
 ```
 
 **Check the table really got installed** — if these lines are missing, the SSDT was not
@@ -556,7 +528,7 @@ ACPI: SSDT ACPI table found in initrd [kernel/firmware/acpi/mterepro.aml][0x61]
 ACPI: Table Upgrade: install [SSDT-MTEREP-MTEREPRO]
 ```
 
-Then, with `Image.BROKEN`, within a fraction of a second:
+Then, within a fraction of a second:
 
 ```
 Unable to handle kernel paging request at virtual address ffff00007c7f0000
@@ -569,7 +541,8 @@ Kernel panic - not syncing: Attempted to kill init!
 ### Reproducing on bare metal instead
 
 No SSDT injection is needed if the platform firmware already performs a `SystemMemory`
-operation-region read during ACPI namespace load — booting `Image.BROKEN` simply panics.
+operation-region read during ACPI namespace load — booting the kernel from step 4 simply
+panics.
 This is what happened on AmpereOne. Check your platform with:
 
 ```bash
@@ -624,6 +597,20 @@ Same host, same QEMU command line, same injected SSDT, same initrd, same `.confi
 |---|---|---|---|
 | `PAGE_KERNEL` | `orr xN, xM, #0x4` -> `0x...707`, `ATTRINDX(1)` | yes | panic at `mte_clear_page_tags+0x14` |
 | `__pgprot(PROT_NORMAL)` | instruction absent -> `0x...703`, `ATTRINDX(0)` | yes | boots to login, zero faults |
+
+To confirm this yourself once the reproduction above panics, apply the two-line patch from
+[The fix](#the-fix), rebuild only the kernel image, and re-run the *same* command against
+the new build:
+
+```bash
+cd MTE-kernel
+$M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
+cp $BUILD_TYPE/arch/arm64/boot/Image ../Image.FIXED
+cd ../linux-envs && bash run-repro.sh -k ../Image.FIXED
+```
+
+The SSDT is still installed — check for the `Table Upgrade: install` line — and the guest
+now reaches a login prompt.
 
 ---
 
