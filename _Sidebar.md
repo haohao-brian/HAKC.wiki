@@ -1,5 +1,7 @@
 [Home](https://github.com/haohao-brian/HAKC/wiki)
 
+**[⚠ Bug report: ACPI ioremap panic in mte_clear_page_tags](https://github.com/haohao-brian/HAKC/wiki/Bug-report-ACPI-ioremap-panic-in-mte_clear_page_tags)**
+
 I, HAKC Manual
 * [percpu](https://github.com/haohao-brian/HAKC/wiki/percpu)
 * [Why Global Variables do not need to be PAC MTE protected?](https://github.com/haohao-brian/HAKC/wiki/Why-Global-Variables-do-not-need-to-be-PAC-MTE-protected%3F)
