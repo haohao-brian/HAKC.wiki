@@ -232,6 +232,13 @@ A comment is worth adding so the change is not "cleaned up" later:
  */
 ```
 
+### As carried downstream
+
+In the fork this report was produced from, the fix is commit `5aa2638ad`
+*"arm64/hakc: percpu-transfer core infra + acpi PROT_NORMAL"*, whose message records that
+the resulting kernel **boots without loading `ipv6.ko`** — i.e. this is a boot-level fix,
+independent of any compartmentalised module.
+
 ### General lesson
 
 Redefining a widely used symbol such as `PAGE_KERNEL` has a blast radius far larger than
@@ -243,43 +250,62 @@ class of problem entirely. That refactor is *not* part of this report.
 
 ## Reproduction
 
-### Environment
+Every step below is numbered and ends with a check you can run. If a check fails, stop
+there — later steps will appear to "not reproduce" for the wrong reason.
 
-Verified on an ARM64 host that reports FEAT_MTE (`mte` and `mte3` in `/proc/cpuinfo`),
-running QEMU with `accel=kvm`.
+### Step 0 — Host requirements
 
-> **Limitation, stated honestly:** the same image under `accel=tcg` produced no kernel
-> console output at all within 15 minutes, so the TCG path is **untested**, not
-> "known broken". An MTE-capable ARM64 host is currently required. If someone gets TCG
-> to boot this kernel, please update this page.
+```bash
+grep -o '\bmte[0-9]*\b' /proc/cpuinfo | sort -u     # expect: mte, mte3
+ls -l /dev/kvm && id | grep -o kvm                  # expect: present, and you are in the group
+qemu-system-aarch64 --version
+```
 
-### 1. Prerequisites
+* An **ARM64 host reporting FEAT_MTE**, running QEMU with `accel=kvm`. MTE must be real:
+  the guest kernel gates the faulting code on `system_supports_mte()`.
+* **QEMU with MTE support** (`mte=on` on the `virt` machine). Upstream's
+  `PMC-Pass/README.md` says to build QEMU from main; any modern distro QEMU works today.
 
-Per `PMC-Pass/README.md`:
+> **Known limitation, stated honestly:** the same image under `accel=tcg` produced no
+> kernel console output at all within 15 minutes, so the TCG path is **untested**, not
+> "known broken". If you get TCG to boot this kernel, please update this page.
 
-* binutils 2.33.1 or newer
-* `aarch64-linux-gnu-gcc` (the cross toolchain; its `as` is what assembles the MTE
-  instructions — see the `LLVM_IAS` warning below)
-* **LLVM 11**, including `clang`, `lld`, `llvm-ar`, `llvm-objcopy`, `llvm-as`
+Install the host tools:
 
-**Getting LLVM 11 is the first real obstacle.** `libPMCPass.so` is an LLVM-11 plugin and
-will not load into any other version, so LLVM 11 is mandatory, not a preference.
+```bash
+sudo apt install acpica-tools qemu-efi-aarch64 qemu-system-arm \
+                 gcc-aarch64-linux-gnu cpio
+```
 
-* Upstream developed on Ubuntu 20.10, where `apt install llvm-11 clang-11 lld-11` gives
-  you `/usr/lib/llvm-11`. On distributions that still package it, this is by far the
-  easiest route.
-* On newer distributions LLVM 11 is no longer packaged. The apt.llvm.org builds link
+| Package | Provides |
+|---|---|
+| `acpica-tools` | `iasl` (compiles the SSDT) |
+| `qemu-efi-aarch64` | `/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd`, `AAVMF_VARS.fd` |
+| `gcc-aarch64-linux-gnu` | the cross `as` that assembles the MTE instructions |
+| `cpio` | builds the ACPI-override archive |
+
+### Step 1 — Get LLVM 11
+
+`libPMCPass.so` is an LLVM-11 plugin and will not load into any other version, so LLVM 11
+is mandatory, not a preference.
+
+* Upstream developed on **Ubuntu 20.10**, where `apt install llvm-11 clang-11 lld-11`
+  gives you `/usr/lib/llvm-11`. On distributions that still package it, this is by far
+  the easiest route.
+* On **newer distributions** LLVM 11 is no longer packaged. The apt.llvm.org builds link
   against `libtinfo.so.5`, which recent releases (e.g. Ubuntu 24.04 "noble") no longer
   ship; installing the `libtinfo5` package from an older release (e.g. jammy) fixes it.
   Symlinking `libtinfo.so.6` to `.so.5` does **not** work.
-* Otherwise build it from source. The setup this report was produced on uses a
-  self-built `clang version 11.0.0` (llvm-project commit `176249bd6732`) installed under
-  a private prefix.
+* Otherwise **build it from source**. The setup this report was produced on uses a
+  self-built `clang version 11.0.0` (llvm-project commit `176249bd6732`) under a private
+  prefix.
 
-Whichever route you take, note the LLVM top-level directory (the one containing `bin/`
-and `lib/`); it is referred to as `$LLVM_DIR` below.
+```bash
+export LLVM_DIR=/usr/lib/llvm-11        # adjust to your install
+$LLVM_DIR/bin/clang --version           # must say 11.x
+```
 
-### 2. Build the LLVM pass
+### Step 2 — Build the LLVM pass
 
 ```bash
 git clone https://github.com/mit-ll/HAKC.git
@@ -287,14 +313,15 @@ cd HAKC/PMC-Pass
 mkdir build && cd build
 cmake -DLT_LLVM_INSTALL_DIR=$LLVM_DIR -DPMC_LLVM_VERSION=11.0.0 ..
 cmake --build .
+cd ../..
 ```
 
-This produces `PMC-Pass/build/lib/libPMCPass.so`.
+**Check:** `ls PMC-Pass/build/lib/libPMCPass.so`
 
-### 3. Configure and build the kernel
+### Step 3 — Configure the kernel
 
 ```bash
-cd ../../MTE-kernel
+cd MTE-kernel
 mkdir -p scripts/pac-mte
 ln -sf "$(realpath ../PMC-Pass/build/lib/libPMCPass.so)" scripts/pac-mte/
 
@@ -302,137 +329,206 @@ export BUILD_TYPE=pmc-build
 mkdir -p $BUILD_TYPE
 cp ../packet-filtering/nftables_kernel_config_mte $BUILD_TYPE/.config
 
-export PATH="$LLVM_DIR/bin:$PATH"      # so plain `clang` is version 11
-M="make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 CC=clang HOSTCC=clang O=$BUILD_TYPE"
+export PATH="$LLVM_DIR/bin:$PATH"       # so plain `clang` is version 11
+export M="make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 CC=clang HOSTCC=clang O=$BUILD_TYPE"
 
 $M olddefconfig
-$M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
 ```
 
-`arch/arm64/Makefile` adds `-Xclang -load -Xclang libPMCPass.so` and
-`-Wa,-march=armv8.5-a+memtag` on its own when `CONFIG_PAC_MTE_COMPART=y`. Do **not** pass
-those through `KCFLAGS`.
+**Do not skip `olddefconfig`,** and **do not add `LLVM_IAS=1`** — see
+[Build pitfalls](#build-pitfalls) below for what each of those silently breaks.
 
-#### Check the configuration before you trust the build
+**Check:**
 
 ```bash
 grep -E '^CONFIG_(PAC_MTE_COMPART|ARM64_MTE|ACPI|EFI|BLK_DEV_INITRD|ACPI_TABLE_UPGRADE)=y' \
      $BUILD_TYPE/.config
 ```
 
-You need all of these:
+All of these must be present:
 
 | Option | Why |
 |---|---|
 | `CONFIG_PAC_MTE_COMPART=y` | makes `PAGE_KERNEL` tagged — this *is* the bug |
 | `CONFIG_ARM64_MTE=y` | `system_supports_mte()` must be true at runtime |
 | `CONFIG_ACPI=y`, `CONFIG_EFI=y` | `acpi_os_ioremap()` needs the EFI memory map |
-| `CONFIG_BLK_DEV_INITRD=y` + `CONFIG_ACPI_TABLE_UPGRADE=y` | only for the QEMU reproduction (step 4b) |
+| `CONFIG_BLK_DEV_INITRD=y`, `CONFIG_ACPI_TABLE_UPGRADE=y` | needed to inject the SSDT in step 6 |
 
-`CONFIG_ACPI_TABLE_UPGRADE` is `default y` but is **absent** from the shipped
-`nftables_kernel_config_mte`, so it only appears after `olddefconfig`. If you skip
-`olddefconfig` the QEMU reproduction will silently fail to inject the table.
+`CONFIG_ARM64_PTR_AUTH` is *not* set in the shipped config and is not needed: this bug has
+nothing to do with pointer authentication.
 
-`CONFIG_ARM64_PTR_AUTH` is *not* set in the shipped config, and is not needed: this bug
-has nothing to do with pointer authentication.
+### Step 4 — Build both kernels
 
-#### Do not add `LLVM_IAS=1`
+Build the unmodified tree first — that is the one that panics:
 
-clang-11's integrated assembler does not accept the MTE `stgm`/`ldgm` instructions, so the
-`ARM64_AS_HAS_MTE` `as-instr` probe fails. That silently drops `ARM64_MTE` and the entire
-`PAC_MTE_COMPART` subtree from `.config` (they are `default y`, but their `depends on`
-chain is broken). The result compiles and boots perfectly — because it is not a HAKC
-kernel at all, and the bug will appear to be unreproducible.
+```bash
+$M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
+cp $BUILD_TYPE/arch/arm64/boot/Image ../Image.BROKEN
+```
 
-Symptoms of this failure mode: `grep PAC_MTE_COMPART .config` comes back empty, and
-`tr ' ' '\n' < $BUILD_TYPE/arch/arm64/kernel/.acpi.o.cmd | grep march` shows
-`-Wa,-march=armv8.4-a` instead of `armv8.5-a+memtag`.
+Then apply the fix and build again — that is the control:
 
-Keep `CROSS_COMPILE=aarch64-linux-gnu-` so GNU `as` assembles those instructions, and
-always run the config check above.
+```bash
+cd ..                       # HAKC repo root
+git apply <<'EOF'
+--- a/MTE-kernel/arch/arm64/kernel/acpi.c
++++ b/MTE-kernel/arch/arm64/kernel/acpi.c
+@@ -285,7 +285,7 @@ pgprot_t __acpi_get_mem_attribute(phys_addr_t addr)
+ 
+ 	attr = efi_mem_attributes(addr);
+ 	if (attr & EFI_MEMORY_WB)
+-		return PAGE_KERNEL;
++		return __pgprot(PROT_NORMAL);
+ 	if (attr & EFI_MEMORY_WT)
+ 		return __pgprot(PROT_NORMAL_WT);
+ 	if (attr & EFI_MEMORY_WC)
+@@ -371,7 +371,7 @@ void __iomem *acpi_os_ioremap(acpi_physical_address phys, acpi_size size)
+ 
+ 		default:
+ 			if (region->attribute & EFI_MEMORY_WB)
+-				prot = PAGE_KERNEL;
++				prot = __pgprot(PROT_NORMAL);
+ 			else if (region->attribute & EFI_MEMORY_WT)
+ 				prot = __pgprot(PROT_NORMAL_WT);
+ 			else if (region->attribute & EFI_MEMORY_WC)
+EOF
+cd MTE-kernel
+$M LOCALVERSION=$BUILD_TYPE -j"$(nproc)" Image
+cp $BUILD_TYPE/arch/arm64/boot/Image ../Image.FIXED
+git -C .. checkout MTE-kernel/arch/arm64/kernel/acpi.c    # back to pristine
+```
 
-### Confirm the built object really carries the tagged prot
+**Check — the two images must differ in exactly one instruction.** Disassemble
+`__acpi_get_mem_attribute` and look at the `EFI_MEMORY_WB` branch, which is the one
+reached by `tbnz w0, #3`:
 
 ```bash
 aarch64-linux-gnu-objdump -d --no-show-raw-insn $BUILD_TYPE/arch/arm64/kernel/acpi.o \
   | sed -n '/<__acpi_get_mem_attribute>:/,/ret/p'
 ```
 
-The `EFI_MEMORY_WB` branch (reached via `tbnz w0, #3`) must contain `orr xN, xM, #0x4`,
-i.e. `PTE_ATTRINDX(1)`. In a fixed build that instruction is absent.
+| Build | WB branch contains | Meaning |
+|---|---|---|
+| `Image.BROKEN` | `orr xN, xM, #0x4` -> constant `0x...707` | `PTE_ATTRINDX(1)` = `MT_NORMAL_TAGGED` |
+| `Image.FIXED` | that instruction absent -> constant `0x...703` | `PTE_ATTRINDX(0)` = `MT_NORMAL` |
 
-### 4a. Reproduce on bare metal
+If `Image.BROKEN` does not show `orr ... #0x4`, your build lost `CONFIG_PAC_MTE_COMPART` —
+go back to [Build pitfalls](#build-pitfalls).
 
-If the platform firmware performs a `SystemMemory` operation-region read during ACPI
-namespace load — check with `iasl -d /sys/firmware/acpi/tables/DSDT` and
-`grep -E 'OperationRegion.*SystemMemory'` — simply booting the kernel panics. This is what
-happened on AmpereOne.
+### Step 5 — Prepare a guest disk and initrd
 
-### 4b. Reproduce in QEMU
+Follow upstream **`rpi-setup/README.md` -> "Emulate with QEMU"**. Condensed:
 
-QEMU's BOCHS DSDT contains no such early operation region, so a stock QEMU boot will
-**not** reproduce the bug. Inject an equivalent table.
+```bash
+mkdir linux-envs && cd linux-envs
+export RPI_IMG=20210413_raspi_4_bullseye.img.xz
+wget https://raspi.debian.net/verified/$RPI_IMG     # or the current image from raspi.debian.net
 
-**Step 1 — write an SSDT that mirrors the firmware behaviour.** The `If` at table scope is
-evaluated while the table is loaded, which is what forces the read:
+dd if=/dev/null of=disk.img bs=1M seek=10240        # 10 GB
+xzcat $RPI_IMG | dd of=disk.img conv=notrunc status=progress
 
-```asl
+sudo partx -a -v disk.img                           # note the loop device it prints
+mkdir -p host-mount && sudo mount /dev/loop0p1 host-mount
+cp host-mount/initrd.img-5.10* ./original-initrd.img
+sudo umount host-mount && sudo partx -d /dev/loop0
+```
+
+Any aarch64 rootfs works — the panic happens in an initcall, long before userspace — so
+substitute your own if you have one; only `root=` changes. Root is `/dev/vda2` for the
+Debian raspi image above.
+
+Also create the writable UEFI variable store (the firmware will not start without it):
+
+```bash
+cp /usr/share/AAVMF/AAVMF_VARS.fd ./my-vars.fd
+```
+
+### Step 6 — Find a usable target address in *your* guest
+
+This is the step that decides success, and the address is guest-specific: it depends on the
+firmware build and on `-m`. Do not copy the value below without checking.
+
+The address must satisfy **both** conditions:
+
+| Condition | Why |
+|---|---|
+| inside an EFI descriptor carrying `EFI_MEMORY_WB` | otherwise `acpi_os_ioremap()` never reaches the `default:` branch and never returns `PAGE_KERNEL` |
+| the descriptor is **not** usable memory | so `reserve_regions()` calls `memblock_mark_nomap()` and the linear-map alias has no PTE |
+
+Boot once with the **broken** image, the **original** initrd (no SSDT yet — it must boot
+cleanly at this point) and `efi=debug` appended, then read the map:
+
+```bash
+qemu-system-aarch64 -nographic \
+  -machine virt,acpi=on,mte=on,gic-version=3,accel=kvm \
+  -cpu max,pauth=on -smp 4 -m 2048 \
+  -kernel ../Image.BROKEN -initrd ./original-initrd.img \
+  -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd \
+  -drive if=pflash,format=raw,file=./my-vars.fd \
+  -drive if=none,file=./disk.img,id=vda,format=raw -device virtio-blk-pci,drive=vda \
+  -display none -serial mon:stdio \
+  -append "console=ttyAMA0 root=/dev/vda2 rw rootwait nokaslr earlycon=pl011,0x09000000 efi=debug" \
+  2>&1 | tee efidebug.log
+
+grep 'efi: *0x' efidebug.log
+```
+
+Pick a region of a suitable type:
+
+```
+efi:   0x0000bc760000-0x0000bc76ffff [ACPI Reclaim|   |...|WB|  ]   <- OK
+efi:   0x0000bc7f0000-0x0000bc95ffff [Runtime Data|RUN|...|WB|  ]   <- OK (used below)
+efi:   0x000048000000-0x0000b73fffff [Conventional|   |...|WB|  ]   <- NO: PAGE_KERNEL_RO
+efi:   0x0000bc770000-0x0000bc7effff [Runtime Code|RUN|...|WB|  ]   <- NO: PAGE_KERNEL_RO
+```
+
+`Conventional`, `Loader Code/Data`, `Boot Code/Data` and `Runtime Code` all take the
+`PAGE_KERNEL_RO` path in `acpi_os_ioremap()`, which is untagged and will not fault. Use
+**ACPI Reclaim**, **ACPI NVS** or **Runtime Data**. Take the *first page* of the region.
+
+### Step 7 — Build the SSDT and the override initrd
+
+The `If` at table scope is evaluated while the table is being loaded, which is what forces
+the `SystemMemory` read during namespace load — the same thing AmpereOne's firmware does.
+
+```bash
+cat > mterepro.asl <<'EOF'
 DefinitionBlock ("", "SSDT", 2, "MTEREP", "MTEREPRO", 0x00000001)
 {
     Scope (\)
     {
-        Name (S1HB, 0xBC7F0000)
+        Name (S1HB, 0xBC7F0000)          // <-- the address you found in step 6
         Name (HVAL, 0x00)
         OperationRegion (S1OP, SystemMemory, S1HB, 0x04)
         Field (S1OP, AnyAcc, NoLock, Preserve) { HHDR, 32 }
         If ((HHDR != 0x00)) { Store (0x01, HVAL) }
     }
 }
+EOF
+iasl mterepro.asl
 ```
+
+`-acpitable` is x86-only; on aarch64 QEMU answers `Option not supported for this target`.
+Use the kernel's own ACPI table override instead (`CONFIG_ACPI_TABLE_UPGRADE=y`, verified
+in step 3):
 
 ```bash
-iasl mterepro.asl        # -> mterepro.aml
-```
-
-**Step 2 — choose `S1HB` for your guest. This is the part that decides success.**
-The address must satisfy *both* conditions:
-
-| Condition | Why |
-|---|---|
-| inside an EFI memory descriptor carrying `EFI_MEMORY_WB` | otherwise `acpi_os_ioremap()` does not reach the `default:` branch and never returns `PAGE_KERNEL` |
-| the descriptor is *not* usable memory | so `reserve_regions()` calls `memblock_mark_nomap()` and the linear-map alias has no PTE |
-
-Boot once with `efi=debug` on the kernel command line and read the map:
-
-```
-efi:   0x0000bc760000-0x0000bc76ffff [ACPI Reclaim|   |...|WB|  ]   <- OK
-efi:   0x0000bc7f0000-0x0000bc95ffff [Runtime Data|RUN|...|WB|  ]   <- OK (used above)
-efi:   0x000048000000-0x0000b73fffff [Conventional|   |...|WB|  ]   <- NO: PAGE_KERNEL_RO
-efi:   0x0000bc770000-0x0000bc7effff [Runtime Code|RUN|...|WB|  ]   <- NO: PAGE_KERNEL_RO
-```
-
-Addresses depend on firmware build and guest memory size — always re-derive them.
-
-**Step 3 — inject the table through the initrd.**
-`-acpitable` is x86-only; on aarch64 QEMU answers
-`Option not supported for this target`. Use the kernel's own ACPI table override
-(`CONFIG_ACPI_TABLE_UPGRADE=y`, already set in the HAKC defconfig):
-
-```bash
-mkdir -p cpioroot/kernel/firmware/acpi
+rm -rf cpioroot && mkdir -p cpioroot/kernel/firmware/acpi
 cp mterepro.aml cpioroot/kernel/firmware/acpi/
-(cd cpioroot && find kernel | cpio -H newc --create > ../acpi_tables.cpio)
-cat acpi_tables.cpio original-initrd.img > initrd-mterepro.img   # uncompressed cpio first
+(cd cpioroot && find kernel | cpio -H newc --create --quiet > ../acpi_tables.cpio)
+cat acpi_tables.cpio original-initrd.img > initrd-mterepro.img   # uncompressed cpio FIRST
 ```
 
-**Step 4 — boot.**
+**Check:** `cpio -t < acpi_tables.cpio` lists `kernel/firmware/acpi/mterepro.aml`.
 
-Save this as `run-repro.sh`:
+### Step 8 — Run it
+
+Save as `run-repro.sh` next to `disk.img`:
 
 ```bash
 #!/bin/bash
 # Reproduce the ACPI ioremap MTE panic. Usage: run-repro.sh [-k <Image>]
-KERNEL=./pmc-build/arch/arm64/boot/Image
+KERNEL=../Image.BROKEN
 [ "$1" = "-k" ] && KERNEL="$2"
 
 qemu-system-aarch64 -nographic \
@@ -448,43 +544,76 @@ qemu-system-aarch64 -nographic \
 ```
 
 ```bash
-bash run-repro.sh                                 # panics
-bash run-repro.sh -k /path/to/fixed/Image         # boots normally
+bash run-repro.sh                       # panics
+bash run-repro.sh -k ../Image.FIXED     # boots to a login prompt
 ```
 
-**A UEFI firmware is mandatory here, and this is where the setup differs from upstream.**
-`rpi-setup/README.md` boots QEMU as `-M virt,mte=on` with no pflash, which is the
-device-tree path: `efi_enabled(EFI_MEMMAP)` is false, `acpi_os_ioremap()` returns NULL at
-its first line, and the bug can never trigger. ACPI tables and the EFI memory map both come
-from the firmware, so `acpi=on` plus AAVMF/EDK II is required.
-
-#### Files you have to supply
-
-The wiki gives you `mterepro.asl` in full; everything else you build or install yourself.
-
-| File | Where it comes from |
-|---|---|
-| `Image` | step 3 above. Build it twice — once unmodified (panics) and once with the fix (control) — and keep both. |
-| `disk.img` | follow **`rpi-setup/README.md` -> "Emulate with QEMU"** upstream: download the Debian raspi image, `dd` it into a 10 GB `disk.img`. Root is `/dev/vda2` for that image. |
-| `original-initrd.img` | the `initrd.img-5.10.*` copied out of that image's boot partition, per the same upstream section. This is the file you prepend the cpio to in step 3. |
-| `AAVMF_CODE.no-secboot.fd` | Debian/Ubuntu package `qemu-efi-aarch64`, installed to `/usr/share/AAVMF/`. |
-| `my-vars.fd` | writable UEFI variable store: `cp /usr/share/AAVMF/AAVMF_VARS.fd ./my-vars.fd`. It pairs with the read-only `AAVMF_CODE` pflash; the firmware will not start without it. |
-| `iasl` | Debian/Ubuntu package `acpica-tools`. |
-
-Any aarch64 rootfs will do — the panic happens in an initcall, long before userspace — so
-substitute your own image if you already have one; only `root=` and the kernel path change.
-
-Confirm the table was installed, then expect the panic:
+**Check the table really got installed** — if these lines are missing, the SSDT was not
+picked up and a clean boot means nothing:
 
 ```
 ACPI: SSDT ACPI table found in initrd [kernel/firmware/acpi/mterepro.aml][0x61]
 ACPI: Table Upgrade: install [SSDT-MTEREP-MTEREPRO]
-...
+```
+
+Then, with `Image.BROKEN`, within a fraction of a second:
+
+```
+Unable to handle kernel paging request at virtual address ffff00007c7f0000
+  ESR = 0x96000047 ... ISS = 0x00000047     <- DFSC 0x07, translation fault level 3
+  pte=0000000000000000                      <- NOMAP page: no linear mapping
 pc : mte_clear_page_tags+0x14/0x28
 Kernel panic - not syncing: Attempted to kill init!
 ```
 
----
+### Reproducing on bare metal instead
+
+No SSDT injection is needed if the platform firmware already performs a `SystemMemory`
+operation-region read during ACPI namespace load — booting `Image.BROKEN` simply panics.
+This is what happened on AmpereOne. Check your platform with:
+
+```bash
+sudo cp /sys/firmware/acpi/tables/{DSDT,SSDT*} . && sudo chown $USER DSDT SSDT*
+iasl -d DSDT SSDT*
+grep -nE 'OperationRegion.*SystemMemory' *.dsl
+```
+
+then confirm the referenced address is not RAM:
+
+```bash
+sudo grep -i '<address prefix>' /proc/iomem      # "reserved", not "System RAM"
+```
+
+<a name="build-pitfalls"></a>
+### Build pitfalls
+
+**Do not add `LLVM_IAS=1`.** clang-11's integrated assembler does not accept the MTE
+`stgm`/`ldgm` instructions, so the `ARM64_AS_HAS_MTE` `as-instr` probe fails. That silently
+drops `ARM64_MTE` and the entire `PAC_MTE_COMPART` subtree from `.config` (they are
+`default y`, but their `depends on` chain is broken). The result compiles and boots
+perfectly — because it is not a HAKC kernel at all, and the bug will appear to be
+unreproducible. Keep `CROSS_COMPILE=aarch64-linux-gnu-` so GNU `as` handles those
+instructions.
+
+Symptoms: `grep PAC_MTE_COMPART $BUILD_TYPE/.config` comes back empty, and
+`tr ' ' '\n' < $BUILD_TYPE/arch/arm64/kernel/.acpi.o.cmd | grep march` shows
+`-Wa,-march=armv8.4-a` instead of `armv8.5-a+memtag`.
+
+**Do not skip `olddefconfig`.** `CONFIG_ACPI_TABLE_UPGRADE` is `default y` but is *absent*
+from the shipped `nftables_kernel_config_mte`, so it only materialises after
+`olddefconfig`. Without it the SSDT injection in step 7 silently does nothing: the guest
+boots fine and the bug looks unreproducible.
+
+**Do not pass the plugin flags yourself.** `arch/arm64/Makefile` adds
+`-Xclang -load -Xclang libPMCPass.so` and `-Wa,-march=armv8.5-a+memtag` on its own when
+`CONFIG_PAC_MTE_COMPART=y`. Passing them through `KCFLAGS` fails (`-flegacy-pass-manager`
+is not accepted by clang-11) and is unnecessary.
+
+**UEFI is mandatory, and this differs from upstream.** `rpi-setup/README.md` boots QEMU as
+`-M virt,mte=on` with no pflash, which is the device-tree path: `efi_enabled(EFI_MEMMAP)`
+is false, `acpi_os_ioremap()` returns NULL at its very first line, and the bug can never
+trigger. ACPI tables and the EFI memory map both come from firmware, so `acpi=on` plus
+AAVMF/EDK II is required.
 
 ## Verification of the fix
 
