@@ -1,6 +1,7 @@
 [Home](https://github.com/haohao-brian/HAKC/wiki)
 
-**[⚠ Bug report: ACPI ioremap panic in mte_clear_page_tags](https://github.com/haohao-brian/HAKC/wiki/Bug-report-ACPI-ioremap-panic-in-mte_clear_page_tags)**
+**[ACPI ioremap MTE panic](https://github.com/haohao-brian/HAKC/wiki/ACPI-ioremap-MTE-panic)**
+* [full bug report / reproduction](https://github.com/haohao-brian/HAKC/wiki/Bug-report-ACPI-ioremap-panic-in-mte_clear_page_tags)
 
 I, HAKC Manual
 * [percpu](https://github.com/haohao-brian/HAKC/wiki/percpu)
