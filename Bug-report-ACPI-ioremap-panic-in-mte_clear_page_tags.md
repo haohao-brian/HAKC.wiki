@@ -113,11 +113,20 @@ Triggered by the platform's own firmware. `iasl -d` of the DSDT shows the operat
 that is read during namespace load:
 
 ```asl
-Name (S1HB, 0x1FFEF000)
-OperationRegion (S1OP, SystemMemory, S1HB, 0x04)
-Field (S1OP, AnyAcc, NoLock, Preserve) { HHDR, 32 }
-If ((HHDR != 0x00)) { ... }
+Scope (_SB)
+{
+    Name (NSKT, 0x01)                                  // socket count, default 1
+    Name (S1HB, 0x1FFEF000)
+    OperationRegion (S1OP, SystemMemory, S1HB, 0x04)
+    Field (S1OP, DWordAcc, NoLock, Preserve) { HHDR, 32 }
+
+    If ((HHDR != 0x00)) { NSKT = 0x02 }                // second socket present
+}
 ```
+
+This is not gratuitous: one firmware image serves both 1-socket and 2-socket boards, so
+the socket count cannot be a compile-time constant. The AML reads a hardware header at
+`0x1FFEF000` to decide, and that read is what forces `acpi_os_ioremap()`.
 
 `/proc/iomem` confirms the target is not RAM:
 
